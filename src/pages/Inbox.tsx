@@ -67,8 +67,8 @@ export function CaptureDialog({
   }
   return (
     <Modal
-      title={clearHead ? 'Let it all out.' : 'A place for what’s on your mind.'}
-      subtitle="Messy is welcome. Capturing something doesn’t commit you to doing it."
+      title={clearHead ? 'Write everything down' : 'Write down a thought'}
+      subtitle="It goes to Ideas. It is not added to your plan."
       onClose={onClose}
       wide
     >
@@ -154,9 +154,9 @@ export function Inbox({
   return (
     <>
       <PageHeading
-        eyebrow="A little less in your head"
-        title="Let your mind breathe."
-        description="Capture everything. Decide what deserves attention later."
+        eyebrow="Ideas"
+        title="Everything you wrote down"
+        description="Nothing here is on your plan. Turn an idea into an action when you want to try it."
       >
         <button className="button secondary" onClick={onClearHead}>
           Clear my head
@@ -214,7 +214,7 @@ export function Inbox({
               tasks.map((t) => <TaskCard key={t.id} task={t} {...handlers} />)
             ) : (
               <Empty
-                title="Nothing here right now"
+                title="No matches"
                 body="Actions are things you’ve chosen to do. Thoughts can stay thoughts."
               />
             )}
@@ -234,7 +234,7 @@ export function Inbox({
             {item.interpretation && <p className="resume-note">{item.interpretation}</p>}
             <div className="inbox-footer">
               <button className="text-link" onClick={() => setOrganizing(item)}>
-                {item.status === 'unprocessed' ? 'Consider this thought' : 'Edit or organize'}{' '}
+                {item.status === 'unprocessed' ? 'Try or sort' : 'Edit or sort'}{' '}
                 <ArrowRight size={14} />
               </button>
               <div className="flex gap-2">
@@ -267,10 +267,10 @@ export function Inbox({
         ))
       ) : (
         <Empty
-          title={view === 'unprocessed' ? 'Nothing you need to hold onto.' : 'A little room here.'}
+          title={view === 'unprocessed' ? 'No unsorted ideas' : 'Nothing here'}
           body={
             view === 'unprocessed'
-              ? 'A thought, a worry, an idea. Put it here when it appears. You can make sense of it later.'
+              ? 'Press N anywhere to write down a thought.'
               : 'Your thoughts will appear here when you organize or archive them.'
           }
         >
@@ -284,7 +284,7 @@ export function Inbox({
       {organizing && <OrganizeDialog item={organizing} onClose={() => setOrganizing(null)} />}
       {deleting && (
         <ConfirmDelete
-          title="Let this thought go?"
+          title="Delete this idea?"
           body="This permanently deletes the original capture. Any goals, actions, or resources created from it will remain."
           onClose={() => setDeleting(null)}
           onDelete={() =>
@@ -314,13 +314,69 @@ function OrganizeDialog({ item, onClose }: { item: InboxItem; onClose(): void })
   const [chooseToday, setChooseToday] = useState(false)
   const [result, setResult] = useState<AIResult | null>(null)
   const [answer, setAnswer] = useState('')
+  const [firstStep, setFirstStep] = useState('')
+  const [tryToday, setTryToday] = useState(true)
   return (
     <Modal
-      title="What would you like this to become?"
-      subtitle="It’s fine to keep a thought as a thought. Organization is your choice."
+      title="Sort this idea"
+      subtitle="Try it as a small action, or keep it and decide later."
       onClose={onClose}
       wide
     >
+      <form
+        className="try-it"
+        aria-labelledby="try-it-title"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!firstStep.trim() || !title.trim()) return
+          const ok = await change(
+            (s) => {
+              const original = s.inbox.find((i) => i.id === item.id)!
+              original.status = 'organized'
+              original.kind = 'idea'
+              original.updated_at = new Date().toISOString()
+              const t = newTask(title, {
+                description: text,
+                resume_note: firstStep.trim(),
+                estimate_minutes: 10,
+                source_inbox_id: item.id,
+              })
+              s.tasks.push(t)
+              if (tryToday) commitTask(s, t.id, today)
+            },
+            tryToday ? 'Action added to today' : 'Action created',
+          )
+          if (ok) onClose()
+        }}
+      >
+        <h3 id="try-it-title">Try it for 10 minutes</h3>
+        <p className="small muted">
+          Write the first thing you would do. This becomes a 10-minute action. The idea stays saved.
+        </p>
+        <Field label="First step">
+          <input
+            maxLength={500}
+            value={firstStep}
+            onChange={(e) => setFirstStep(e.target.value)}
+            placeholder="For example: list three books I want to track"
+          />
+        </Field>
+        <div className="try-it-row">
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={tryToday}
+              onChange={(e) => setTryToday(e.target.checked)}
+            />{' '}
+            Add to today
+          </label>
+          <button className="button" disabled={saving || !firstStep.trim() || !title.trim()}>
+            Make it an action
+          </button>
+        </div>
+      </form>
+      <div className="divider" />
+      <h3 className="try-it-or">Or sort it another way</h3>
       <form
         onSubmit={async (e) => {
           e.preventDefault()
@@ -379,7 +435,7 @@ function OrganizeDialog({ item, onClose }: { item: InboxItem; onClose(): void })
                 })
             },
             kind === 'note' || kind === 'idea'
-              ? 'Thought kept safely'
+              ? 'Saved as an idea'
               : `${kind[0].toUpperCase() + kind.slice(1)} created. Original thought preserved.`,
           )
           if (ok) onClose()
@@ -441,18 +497,18 @@ function OrganizeDialog({ item, onClose }: { item: InboxItem; onClose(): void })
             </button>
           </div>
         )}
-        <Field label="I’ll organize it as">
+        <Field label="Save it as">
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="note">A note · nothing to do</option>
-            <option value="idea">An idea · worth keeping</option>
-            <option value="goal">A goal · an outcome I care about</option>
-            <option value="project">A project · a piece of work</option>
-            <option value="task">An action · something concrete to do</option>
-            <option value="resource">A resource · something to use</option>
+            <option value="note">A note · no action needed</option>
+            <option value="idea">An idea · keep for later</option>
+            <option value="goal">A goal · something to achieve over time</option>
+            <option value="project">A project · a larger piece of work</option>
+            <option value="task">An action · something specific to do</option>
+            <option value="resource">A resource · a course, book, or tool</option>
           </select>
         </Field>
         {!['note', 'idea'].includes(kind) && (
-          <Field label="Title · edit freely">
+          <Field label="Title">
             <input
               required
               maxLength={500}
@@ -491,7 +547,7 @@ function OrganizeDialog({ item, onClose }: { item: InboxItem; onClose(): void })
               checked={chooseToday}
               onChange={(e) => setChooseToday(e.target.checked)}
             />{' '}
-            Choose this for Today
+            Add to today
           </label>
         )}
         <div className="form-actions">
@@ -499,7 +555,7 @@ function OrganizeDialog({ item, onClose }: { item: InboxItem; onClose(): void })
             Decide later
           </button>
           <button className="button" disabled={saving}>
-            Confirm my choice
+            Save
           </button>
         </div>
       </form>

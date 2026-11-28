@@ -124,7 +124,7 @@ export function TaskDialog({
       task
         ? 'Action updated'
         : emergency
-          ? 'Interruption captured. Your plan is adjusted.'
+          ? 'Urgent work added. Your plan is updated.'
           : todayChosen
             ? 'Added to Today'
             : 'Action created',
@@ -134,17 +134,11 @@ export function TaskDialog({
   return (
     <>
       <Modal
-        title={
-          task
-            ? 'Give this action some clarity'
-            : emergency
-              ? 'Make room for the unexpected'
-              : 'One concrete next action'
-        }
+        title={task ? 'Edit action' : emergency ? 'Add urgent work' : 'New action'}
         subtitle={
           emergency
-            ? 'Capture it, then choose what can move. You stay in control.'
-            : 'Keep it small enough to know where to start.'
+            ? 'Add it, then choose which planned actions move. Nothing moves unless you pick it.'
+            : 'Something specific you can start, like “Write the first paragraph”.'
         }
         onClose={onClose}
       >
@@ -399,7 +393,7 @@ export function TaskDialog({
                 : task
                   ? 'Save changes'
                   : emergency
-                    ? 'Make room'
+                    ? 'Add urgent work'
                     : todayChosen
                       ? 'Add to Today'
                       : 'Create action'}

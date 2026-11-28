@@ -30,8 +30,8 @@ export function ChooseTaskDialog({ onClose }: { onClose(): void }) {
   )
   return (
     <Modal
-      title="Choose what matters today"
-      subtitle="Your backlog can stay a backlog. Choose just a few actions."
+      title="Search all actions"
+      subtitle="Find an action and add it to today’s plan."
       onClose={onClose}
     >
       <Field label="Find an action">
@@ -45,7 +45,7 @@ export function ChooseTaskDialog({ onClose }: { onClose(): void }) {
       {tasks.length === 0 ? (
         <Empty
           title="Nothing waiting here"
-          body="Create an action from Today, or organize a thought from your Inbox."
+          body="Add a new action from Today, or turn an idea into an action from Ideas."
         />
       ) : (
         <>
@@ -117,27 +117,24 @@ export function SuggestionsDialog({
   const summary = planSummary(state, today)
   const [window, setWindow] = useState('day')
   const [energy, setEnergy] = useState<Energy>(summary.plan?.energy ?? 'steady')
-  const [variation, setVariation] = useState(0)
   const available =
     window === 'day'
       ? summary.remainingCapacity
       : Math.min(Number(window), summary.remainingCapacity)
   const choices: [SuggestionMode, string][] = [
-    ['plan', 'Continue the plan'],
-    ['quick', 'A quick win'],
-    ['study', 'Focused study'],
+    ['plan', 'From today’s plan'],
+    ['quick', 'Short actions'],
+    ['study', 'Study'],
     ['low', 'Low energy'],
-    ['surprise', 'Surprise me'],
   ]
   const suggestions = suggestTasks(state, today, mode, new Date(), {
     availableMinutes: available,
     energy,
-    variation,
   })
   return (
     <Modal
-      title="What fits this moment?"
-      subtitle="A few possibilities, based on your plan, time, and energy. You decide."
+      title="Pick something else"
+      subtitle="Actions that fit the time and energy you set. Nothing changes until you pick one."
       onClose={onClose}
     >
       <div className="now-context">
@@ -161,13 +158,13 @@ export function SuggestionsDialog({
           </Field>
         </div>
         <p className="small muted">
-          These choices only guide suggestions; your daily plan stays as you chose it.
+          These settings only filter this list. Your plan stays the same.
         </p>
       </div>
       {available === 0 && (
         <p className="notice-panel">
-          You’ve used the time you set aside. Taking a break is a valid next step. You can still
-          choose a small portion or adjust your available time on Today.
+          You’ve used the time you set for today. You can stop, give an action fewer minutes, or
+          change your available time on Today.
         </p>
       )}
       <div className="filter-row" role="group" aria-label="Suggestion approach">
@@ -185,13 +182,13 @@ export function SuggestionsDialog({
       {suggestions.length === 0 ? (
         <Empty
           title="No matching actions right now"
-          body="Try another option, or create a small action you would like to move forward."
+          body="Try another filter, or add a new action."
         />
       ) : (
         suggestions.map(({ task, reason, fits, remainingMinutes, committed, energyMatches }) => (
           <article className="suggestion-card" key={task.id}>
             <div className="now-option-label">
-              {committed ? 'Chosen for today' : 'Optional · adds to Today'}
+              {committed ? 'On today’s plan' : 'Not on today’s plan · picking adds it'}
             </div>
             <h3>{task.title}</h3>
             <p>{reason}</p>
@@ -224,19 +221,12 @@ export function SuggestionsDialog({
                 }
               }}
             >
-              <Play size={13} /> Choose and focus
+              <Play size={13} /> Pick and start
             </button>
           </article>
         ))
       )}
-      {mode === 'surprise' && suggestions.length > 0 && (
-        <button className="button subtle small" onClick={() => setVariation((v) => v + 1)}>
-          Show another possibility
-        </button>
-      )}
-      <p className="small muted mt-5">
-        These suggestions use transparent rules. Paused goals and blocked actions are excluded.
-      </p>
+      <p className="small muted mt-5">Paused goals and blocked actions are not shown.</p>
     </Modal>
   )
 }
@@ -280,7 +270,7 @@ export function ReplanDialog({ commitment, onClose }: { commitment: Commitment; 
       onClose()
   }
   return (
-    <Modal title="Plans can change" subtitle={task.title} onClose={onClose}>
+    <Modal title="Change the plan" subtitle={task.title} onClose={onClose}>
       {postponed >= 2 && (
         <p className="notice-panel">
           This action has moved a few times. Is the next step clear, and does it still matter? You

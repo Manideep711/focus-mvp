@@ -2,15 +2,11 @@ import { useState } from 'react'
 import { Plus, ArrowRight, Sun, Leaf, Clock3, Zap, BookOpen } from 'lucide-react'
 import { PageHeading, SectionHeading, Empty, TextLink, Modal, Field } from '../components/ui'
 import { TaskCard } from '../components/TaskCard'
-import { ChooseTaskDialog, SuggestionsDialog } from '../components/PlanningDialogs'
 import { useWorkspace } from '../state/WorkspaceContext'
 import { ensurePlan, planSummary } from '../domain/workspace'
 import { dateLabel, minutesLabel } from '../domain/dates'
 import type { Commitment, Task, Energy } from '../domain/types'
 import { Button } from '../components/primitives/button'
-import { Card } from '../components/primitives/card'
-import { HoverBorderGradient } from '../components/aceternity/hover-border-gradient'
-import { BlurFade } from '../components/magicui/blur-fade'
 import { CalmToday } from '../components/CalmToday'
 import { DayDeck } from '../components/DayDeck'
 
@@ -36,8 +32,6 @@ export function Today({
   onOverwhelmed(): void
 }) {
   const { state, today, change, saving } = useWorkspace()
-  const [choose, setChoose] = useState(false)
-  const [suggest, setSuggest] = useState(false)
   const [capacity, setCapacity] = useState(false)
   const [minutes, setMinutes] = useState('180')
   const [fullDay, setFullDay] = useState(
@@ -112,13 +106,13 @@ export function Today({
         eyebrow={dateLabel(today)}
         title={
           state.preferences.name
-            ? `A little clarity, ${state.preferences.name.split(' ')[0]}.`
-            : 'Make room for what matters.'
+            ? `Today’s plan, ${state.preferences.name.split(' ')[0]}`
+            : 'Today’s plan'
         }
-        description="A few meaningful commitments. One thing at a time."
+        description="Everything you picked for today, in order. The top one is next."
       >
         <Button variant="ghost" onClick={() => setView(false)}>
-          One thing at a time
+          Show next action only
         </Button>
         <Button variant="outline" onClick={onAdd}>
           <Plus size={15} /> Add an action
@@ -129,7 +123,7 @@ export function Today({
           {older.length} unfinished {older.length === 1 ? 'commitment is' : 'commitments are'}{' '}
           waiting for a decision from an earlier day.{' '}
           <button className="text-link" onClick={onReview}>
-            Carry the context forward <ArrowRight size={13} />
+            Review them <ArrowRight size={13} />
           </button>
         </div>
       )}
@@ -137,8 +131,7 @@ export function Today({
         <div className="notice-panel">
           {paused.map((g) => (
             <p key={g.id}>
-              You planned to reconsider “{g.title}” around now. Reactivate it from Goals when you’re
-              ready.
+              You set “{g.title}” to come back around now. You can turn it back on from Goals.
             </p>
           ))}
           {waiting.map((t) => (
@@ -150,90 +143,59 @@ export function Today({
       )}
       <div className="today-grid">
         <div>
-          <BlurFade delay={0.06}>
-            <Card className="hero-card">
-              <div className="hero-art" aria-hidden="true">
-                <div className="hero-ring outer" />
-                <div className="hero-ring middle" />
-                <div className="hero-ring inner" />
-                <div className="hero-center">
-                  <Leaf size={23} strokeWidth={1.25} />
-                </div>
-                <span className="hero-ring-dot" />
-              </div>
-              <div className="hero-content">
-                <div className="hero-label">
-                  <span /> Your attention, thoughtfully placed
-                </div>
-                <h2>Find your next right step.</h2>
-                <p>
-                  You don’t need to do everything.
-                  <br />
-                  Just choose what fits this moment.
-                </p>
-                <HoverBorderGradient onClick={() => setSuggest(true)}>
-                  What should I do now? <ArrowRight size={16} />
-                </HoverBorderGradient>
-              </div>
-            </Card>
-          </BlurFade>
           {summary.overCapacity && (
             <div className="warning">
-              Your remaining estimates add up to {minutesLabel(summary.remainingWork)}, with{' '}
-              {minutesLabel(summary.remainingCapacity)} available. You can keep this plan, choose a
-              smaller portion, or move something.
+              Planned: {minutesLabel(summary.remainingWork)}. Available:{' '}
+              {minutesLabel(summary.remainingCapacity)}. You can keep this plan, give an action
+              fewer minutes, or move something.
             </div>
           )}
-          <SectionHeading title="Your commitments" meta={`${pending.length} chosen`}>
-            <TextLink onClick={() => setDeck(true)}>Choose one at a time</TextLink>
-            <TextLink onClick={() => setChoose(true)}>Choose from your actions</TextLink>
+          <SectionHeading title="Planned" meta={`${pending.length} left`}>
+            <TextLink onClick={() => setDeck(true)}>Pick actions for today</TextLink>
           </SectionHeading>
           <div className="task-list">
             {pending.length ? (
               pending.map(card)
             ) : (
               <Empty
-                title="A little space to begin"
-                body="What would make today meaningful? Choose one action. You can add more as the day unfolds."
+                title="Nothing planned yet"
+                body="Pick from your existing actions, or add a new one."
               >
-                <Button size="sm" onClick={onAdd}>
-                  <Plus size={14} /> Choose your first action
+                <Button size="sm" onClick={() => setDeck(true)}>
+                  Pick actions for today
                 </Button>
               </Empty>
             )}
           </div>
           {emergencies.length > 0 && (
             <div className="section-space">
-              <SectionHeading title="The unexpected" meta="Make room, gently" />
+              <SectionHeading title="Urgent" meta="Added during the day" />
               <div className="task-list">{emergencies.map(card)}</div>
             </div>
           )}
           {completed.length > 0 && (
             <div className="section-space">
-              <SectionHeading title="Moved forward" meta={`${completed.length} completed`} />
+              <SectionHeading title="Done today" meta={`${completed.length} completed`} />
               <div className="task-list">{completed.map(card)}</div>
             </div>
           )}
           <button className="capture-prompt" onClick={onCapture}>
             <span>
-              <Plus size={14} className="inline mr-2" /> Something on your mind? Leave it in your
-              Inbox.
+              <Plus size={14} className="inline mr-2" /> Write down a thought. It goes to Ideas, not
+              your plan.
             </span>
             <span className="keyboard-hint">N</span>
           </button>
-          <div className="footer-note">
-            <Leaf size={13} /> Plans are suggestions. Reality wins.
-          </div>
         </div>
         <aside className="today-aside">
           <div className="side-panel">
             <div className="flex items-center justify-between">
-              <h3 className="!mb-0">Room in your day</h3>
+              <h3 className="!mb-0">Time today</h3>
               <Sun size={16} className="muted" />
             </div>
             <div className="capacity-value">{minutesLabel(summary.remainingCapacity)}</div>
             <div className="capacity-caption">
-              remaining of {minutesLabel(summary.plan?.available_minutes ?? 180)} available
+              free, out of {minutesLabel(summary.plan?.available_minutes ?? 180)} you set aside
             </div>
             <div className="capacity-bar">
               <span
@@ -255,7 +217,7 @@ export function Today({
               Adjust available time
             </TextLink>
             <div className="divider !my-4" />
-            <p>How’s your energy?</p>
+            <p>Energy today</p>
             <div className="energy-options">
               {(['low', 'steady', 'high'] as Energy[]).map((e) => (
                 <button
@@ -275,24 +237,24 @@ export function Today({
           </div>
           <div className="side-panel">
             <h3 className="flex items-center gap-2">
-              <Zap size={15} /> Something came up?
+              <Zap size={15} /> Something urgent?
             </h3>
-            <p>Make room for urgent work without losing the rest of your day.</p>
-            <TextLink onClick={onEmergency}>Capture an interruption</TextLink>
+            <p>Add it to today. You choose which planned actions move.</p>
+            <TextLink onClick={onEmergency}>Add urgent work</TextLink>
           </div>
           <div className="side-panel">
             <h3 className="flex items-center gap-2">
-              <BookOpen size={15} /> A moment to reflect
+              <BookOpen size={15} /> End of day
             </h3>
-            <p>Notice what happened. Let tomorrow benefit from today.</p>
-            <TextLink onClick={onReview}>Review your day</TextLink>
+            <p>See what got done and decide what happens to the rest.</p>
+            <TextLink onClick={onReview}>Review the day</TextLink>
           </div>
           <div className="quiet-note">
             <Clock3 size={15} />
             <div>
               {inboxCount
-                ? `${inboxCount} ${inboxCount === 1 ? 'thought' : 'thoughts'} safely captured. They don’t all need to become tasks.`
-                : 'Leave some breathing room. A full plan isn’t the same as a good day.'}
+                ? `${inboxCount} ${inboxCount === 1 ? 'idea' : 'ideas'} not sorted yet. Sorting is optional.`
+                : 'No unsorted ideas.'}
             </div>
           </div>
           <button className="button subtle small" onClick={onOverwhelmed}>
@@ -300,15 +262,11 @@ export function Today({
           </button>
         </aside>
       </div>
-      {choose && <ChooseTaskDialog onClose={() => setChoose(false)} />}
       {deck && <DayDeck onClose={() => setDeck(false)} onAdd={onAdd} />}
-      {suggest && (
-        <SuggestionsDialog onClose={() => setSuggest(false)} onFocus={handlers.onFocus} />
-      )}
       {capacity && (
         <Modal
-          title="How much room do you have?"
-          subtitle="Only count the time you can realistically give to your commitments."
+          title="Time available today"
+          subtitle="Minutes you can spend on planned actions today."
           onClose={() => setCapacity(false)}
         >
           <form

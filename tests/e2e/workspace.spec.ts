@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
     sessionStorage.setItem('focus.today.view', 'full')
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Make room for what matters.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Today’s plan' })).toBeVisible()
 })
 
 test('now suggestions explain fit and let users explore without changing the plan', async ({
@@ -28,7 +28,8 @@ test('now suggestions explain fit and let users explore without changing the pla
 }, testInfo) => {
   await createAction(page, 'Read a small section', '15')
   await createAction(page, 'Draft a longer section', '45')
-  await page.getByRole('button', { name: 'What should I do now?' }).click()
+  await page.getByRole('button', { name: 'Show next action only' }).click()
+  await page.getByRole('button', { name: 'Pick something else' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Time right now').selectOption('15')
   await dialog.getByLabel('Energy right now').selectOption('low')
@@ -36,15 +37,10 @@ test('now suggestions explain fit and let users explore without changing the pla
   await expect(dialog.getByText(/More than the 15 min available right now/)).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await page.screenshot({ path: `artifacts/now-${testInfo.project.name}.png` })
-  await dialog.getByRole('button', { name: 'Surprise me', exact: true }).click()
-  await expect(dialog.locator('.suggestion-card')).toHaveCount(1)
-  const first = await dialog.locator('.suggestion-card h3').textContent()
-  await dialog.getByRole('button', { name: 'Show another possibility' }).click()
-  await expect(dialog.locator('.suggestion-card h3')).not.toHaveText(first!)
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))
   expect(state.commitments).toHaveLength(2)
   expect(state.plans[0].energy).toBe('steady')
-  await dialog.getByRole('button', { name: 'Choose and focus' }).click()
+  await dialog.getByRole('button', { name: 'Pick and start' }).first().click()
   await expect(page.getByRole('button', { name: 'Begin this session' })).toBeVisible()
 })
 test('an unreadable local workspace is preserved until explicitly reset', async ({ page }) => {
@@ -54,27 +50,27 @@ test('an unreadable local workspace is preserved until explicitly reset', async 
   expect(await page.evaluate(() => localStorage.getItem('focus.workspace.v1'))).toBe('{unreadable')
   await page.getByRole('button', { name: 'Reset unreadable local workspace' }).click()
   await page.getByRole('button', { name: 'Delete permanently' }).click()
-  await expect(page.getByRole('heading', { name: 'Make room for what matters.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Today’s plan' })).toBeVisible()
 })
 
 test('capture preserves a draft and a note stays a note', async ({ page }) => {
-  await page.getByRole('button', { name: /Something on your mind/ }).click()
+  await page.getByRole('button', { name: /It goes to Ideas/ }).click()
   await page
     .getByLabel('Your thought, idea, or brain dump')
     .fill('Maybe I want to learn pottery. No decision yet.')
   await page.getByRole('button', { name: 'Keep draft and close' }).click()
   await page.reload()
-  await page.getByRole('button', { name: /Something on your mind/ }).click()
+  await page.getByRole('button', { name: /It goes to Ideas/ }).click()
   await expect(page.getByLabel('Your thought, idea, or brain dump')).toHaveValue(
     'Maybe I want to learn pottery. No decision yet.',
   )
   await page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true }).click()
-  await navigate(page, 'Inbox')
+  await navigate(page, 'Ideas')
   await expect(
     page.getByText('Maybe I want to learn pottery. No decision yet.', { exact: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: /Consider this thought/ }).click()
-  await page.getByRole('button', { name: 'Confirm my choice' }).click()
+  await page.getByRole('button', { name: /Try or sort/ }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
   await page.getByRole('button', { name: 'Organized', exact: true }).click()
   await expect(
     page.getByText('Maybe I want to learn pottery. No decision yet.', { exact: true }),
@@ -82,6 +78,25 @@ test('capture preserves a draft and a note stays a note', async ({ page }) => {
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))
   expect(state.tasks).toHaveLength(0)
   expect(state.inbox[0].kind).toBe('note')
+})
+test('an idea becomes a 10-minute action on today with its first step', async ({ page }) => {
+  await page.getByRole('button', { name: /It goes to Ideas/ }).click()
+  await page.getByLabel('Your thought, idea, or brain dump').fill('Build a reading tracker')
+  await page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true }).click()
+  await navigate(page, 'Ideas')
+  await page.getByRole('button', { name: /Try or sort/ }).click()
+  await page.getByLabel('First step').fill('List three books I want to track')
+  await page.getByRole('button', { name: 'Make it an action' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))
+  expect(state.tasks).toHaveLength(1)
+  expect(state.tasks[0]).toMatchObject({
+    title: 'Build a reading tracker',
+    resume_note: 'List three books I want to track',
+    estimate_minutes: 10,
+  })
+  expect(state.commitments).toHaveLength(1)
+  expect(state.inbox[0]).toMatchObject({ status: 'organized', kind: 'idea' })
 })
 test('commitments persist, prioritize, reorder, and offer undo', async ({ page }) => {
   await createAction(page, 'Draft the opening paragraph')
@@ -93,18 +108,18 @@ test('commitments persist, prioritize, reorder, and offer undo', async ({ page }
   await page.reload()
   await expect(page.locator('.task-title').first()).toHaveText('Read one chapter')
   await page.getByRole('button', { name: 'Complete Read one chapter' }).click()
-  await expect(page.getByRole('heading', { name: /Moved forward/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Done today/ })).toBeVisible()
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
-  await expect(page.getByRole('heading', { name: /Moved forward/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Done today/ })).toHaveCount(0)
 })
 test('an interruption moves only the commitments explicitly selected', async ({ page }) => {
   await createAction(page, 'Study the next lesson', '60')
   await createAction(page, 'Go for a walk', '20')
-  await page.getByRole('button', { name: 'Capture an interruption' }).click()
+  await page.getByRole('button', { name: 'Add urgent work' }).click()
   await page.getByLabel('What will you do?').fill('Submit the urgent document')
   await page.getByLabel('Estimate · optional').fill('90')
   await page.getByLabel('Study the next lesson', { exact: true }).check()
-  await page.getByRole('button', { name: 'Make room', exact: true }).click()
+  await page.getByRole('button', { name: 'Add urgent work', exact: true }).click()
   await expect(page.locator('.task-title')).toHaveText([
     'Go for a walk',
     'Submit the urgent document',
@@ -135,7 +150,7 @@ test('focus records partial progress, restores a paused timer, and saves a resum
   expect(state.tasks[0].status).toBe('active')
   expect(state.sessions).toHaveLength(1)
   expect(state.sessions[0].outcome).toBe('progress')
-  await navigate(page, 'Progress')
+  await navigate(page, 'History')
   await expect(page.getByText(/Made progress · .*Focus session/)).toBeVisible()
 })
 test('goals, resources, manual stages, and paused attention work together', async ({ page }) => {
@@ -159,16 +174,16 @@ test('goals, resources, manual stages, and paused attention work together', asyn
   await page.getByRole('button', { name: 'Edit goal', exact: true }).click()
   await page.getByLabel('Attention right now').selectOption('paused')
   await page.getByRole('button', { name: 'Save goal' }).click()
-  await expect(page.getByText(/This goal is taking a little space/)).toBeVisible()
+  await expect(page.getByText(/This goal is paused/)).toBeVisible()
 })
 test('AI fallback is truthful, destructive actions require confirmation, and layout fits', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: /Something on your mind/ }).click()
+  await page.getByRole('button', { name: /It goes to Ideas/ }).click()
   await page.getByLabel('Your thought, idea, or brain dump').fill('Learn something new')
   await page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true }).click()
-  await navigate(page, 'Inbox')
-  await page.getByRole('button', { name: /Consider this thought/ }).click()
+  await navigate(page, 'Ideas')
+  await page.getByRole('button', { name: /Try or sort/ }).click()
   await page.getByRole('button', { name: 'Review what will be shared' }).click()
   await page.getByRole('button', { name: 'Send and get suggestions' }).click()
   await expect(page.getByRole('alert')).toContainText(
@@ -187,18 +202,18 @@ test('daily replanning keeps reasons and reflections without silently rolling wo
   page,
 }) => {
   await createAction(page, 'A task I need to reconsider')
-  await page.getByRole('button', { name: 'Review your day' }).click()
+  await page.getByRole('button', { name: 'Review the day' }).click()
   await page.getByRole('button', { name: /Decide what’s next/ }).click()
   await page.getByLabel('What changed?').selectOption('An emergency interrupted me')
   await page.getByRole('button', { name: 'Tomorrow', exact: true }).click()
   // The parent reflection dialog is inert until the asynchronous replan has saved and closed.
-  await expect(page.getByRole('dialog', { name: 'Plans can change' })).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Change the plan' })).toHaveCount(0)
   await page
     .getByLabel('What would you like tomorrow to know?')
     .fill('Leave more room for interruptions.')
   await page.getByRole('button', { name: 'Save reflection' }).click()
   await expect(page.getByRole('heading', { name: 'A task I need to reconsider' })).toHaveCount(0)
-  await navigate(page, 'Progress')
+  await navigate(page, 'History')
   await page.getByRole('button', { name: 'Reflections', exact: true }).click()
   await expect(page.getByText('Leave more room for interruptions.', { exact: true })).toBeVisible()
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))

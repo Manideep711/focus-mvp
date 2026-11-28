@@ -36,17 +36,11 @@ export function CalmToday({
     <div className="calm-today">
       <div className="calm-heading">
         <span className="eyebrow">{dateLabel(today)}</span>
-        <h1>
-          {next
-            ? 'Just the next step.'
-            : movedForward
-              ? 'A little room to breathe.'
-              : 'A little space to begin.'}
-        </h1>
+        <h1>{next ? 'Your next action' : movedForward ? 'Done for now' : 'Nothing picked yet'}</h1>
         <p>
           {next
-            ? 'You can give one thing your attention.'
-            : 'You don’t have to sort out everything to start.'}
+            ? 'One action at a time. The rest of your plan is under “See my day”.'
+            : 'Pick one or more actions to work on today.'}
         </p>
       </div>
       <section className="calm-action" aria-label="Your next action">
@@ -55,68 +49,59 @@ export function CalmToday({
         </span>
         {next ? (
           <>
-            <span className="eyebrow">Chosen by you · for today</span>
+            <span className="eyebrow">On today’s plan</span>
             <h2>{next.task.title}</h2>
             <ActionContext
               className="calm-step"
               text={
                 next.task.resume_note ||
                 next.task.description ||
-                'Open what you need. Begin with one small part.'
+                'No first step written yet. Open what you need and start with one part.'
               }
             />
             <Button onClick={() => handlers.onFocus(next.task)}>
-              Start here <ArrowRight size={16} />
+              Start <ArrowRight size={16} />
             </Button>
             <div className="calm-card-links">
               <button className="text-link" onClick={() => setAlternatives(true)}>
-                Other options
+                Pick something else
               </button>
               <button className="text-link" aria-expanded={why} onClick={() => setWhy(!why)}>
                 Why this?
               </button>
             </div>
-            {why && (
-              <p className="small muted">
-                {next.reason} This is a suggestion; you can choose something else.
-              </p>
-            )}
+            {why && <p className="small muted">{next.reason}</p>}
           </>
         ) : (
           <>
             <h2>
-              {movedForward
-                ? 'You’ve moved something forward.'
-                : 'What would you like to make room for?'}
+              {movedForward ? 'You finished an action today.' : 'What will you work on today?'}
             </h2>
             <p className="calm-step">
               {movedForward
-                ? 'You can stop here, or make room for another small action.'
-                : 'Choose one action. You can leave the rest for later.'}
+                ? 'You can stop here, or pick another action.'
+                : 'Pick from your actions one at a time. Anything you skip stays where it is.'}
             </p>
             <Button onClick={() => setDeck(true)}>
-              Choose my day <ArrowRight size={16} />
+              Pick actions for today <ArrowRight size={16} />
             </Button>
             <button className="text-link calm-add" onClick={onAdd}>
-              <Plus size={14} /> Add my own action
+              <Plus size={14} /> Add a new action
             </button>
           </>
         )}
       </section>
       <div className="calm-utilities">
         <Button variant="outline" onClick={onCapture}>
-          <Plus size={15} /> Something on your mind?
+          <Plus size={15} /> Write down a thought
         </Button>
         <button className="text-link" onClick={onSeeDay}>
           See my day <ArrowRight size={14} />
         </button>
       </div>
       <details className="calm-changes">
-        <summary>Has something changed?</summary>
+        <summary>More options</summary>
         <div className="calm-change-actions">
-          <Button variant="ghost" onClick={() => setDeck(true)}>
-            Choose a few actions
-          </Button>
           <Button variant="ghost" onClick={onEmergency}>
             Something urgent came up
           </Button>
@@ -124,11 +109,10 @@ export function CalmToday({
             I’m overwhelmed
           </Button>
           <Button variant="ghost" onClick={onReview}>
-            Review or replan
+            Review the day
           </Button>
         </div>
       </details>
-      <p className="calm-footnote">Your ideas are safe. You don’t have to act on all of them.</p>
       {deck && <DayDeck onClose={() => setDeck(false)} onAdd={onAdd} />}
       {alternatives && (
         <SuggestionsDialog onClose={() => setAlternatives(false)} onFocus={handlers.onFocus} />

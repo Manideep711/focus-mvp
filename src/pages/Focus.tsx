@@ -30,6 +30,10 @@ export function Focus({
     0,
     (timer?.target_minutes ?? duration) * 60 - Math.floor(elapsed / 1000),
   )
+  const totalSeconds = (timer?.target_minutes ?? duration) * 60
+  const progress = timer ? Math.min(1, (totalSeconds - remaining) / Math.max(1, totalSeconds)) : 0
+  const warnAt = totalSeconds >= 600 ? 300 : 60
+  const nearEnd = !!timer && !timer.expired && remaining > 0 && remaining <= warnAt
   const display = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`
   return (
     <>
@@ -38,17 +42,14 @@ export function Focus({
           <button className="back-button !mb-0" onClick={onBack}>
             <ArrowLeft size={14} /> Return to workspace
           </button>
-          <span className="small muted">One thing at a time</span>
         </div>
-        <div className="eyebrow">This is where your attention is</div>
+        <div className="eyebrow">Working on</div>
         <div className="focus-orbit">
           <Leaf size={25} strokeWidth={1.5} />
         </div>
         <h1>{task.title}</h1>
         <p className="muted mt-4 whitespace-pre-wrap">
-          {task.resume_note ||
-            task.description ||
-            'Start small. Give this action a little uninterrupted attention.'}
+          {task.resume_note || task.description || 'No first step written yet.'}
         </p>
         {!timer && (
           <button
@@ -95,7 +96,7 @@ export function Focus({
         )}
         {!timer && (
           <p className="small muted mt-5">
-            Try five minutes to get started. You can stop or continue.
+            Pick a length and start. The timer never marks the action as done.
           </p>
         )}
         {!timer && (
@@ -142,11 +143,27 @@ export function Focus({
         >
           {display}
         </div>
+        {timer && (
+          <div
+            className="focus-progress"
+            role="progressbar"
+            aria-label="Session time used"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
+            <span style={{ width: `${progress * 100}%` }} />
+          </div>
+        )}
+        {nearEnd && (
+          <p className="focus-heads-up" role="status">
+            {warnAt === 300 ? '5 minutes' : '1 minute'} left. Good time to note where you’ll pick
+            up.
+          </p>
+        )}
         {timer?.expired && (
           <p className="notice-panel" role="status">
-            A moment to pause. A movement or water break is an option.
-            <br />
-            Choose an outcome when you’re ready.
+            Time is up. Keep going for 15 more minutes, or finish and save where you’ll pick up.
           </p>
         )}
         <div className="focus-actions">
@@ -171,11 +188,11 @@ export function Focus({
               )}
               {timer.expired && timer.target_minutes < 1440 && (
                 <button className="button secondary" onClick={controller.extend}>
-                  Another 15 min
+                  Keep going · 15 min
                 </button>
               )}
               <button className="button" onClick={onFinish}>
-                <Check size={15} /> Finish session
+                <Check size={15} /> {timer.expired ? 'Wrap up' : 'Finish session'}
               </button>
             </>
           )}
@@ -200,7 +217,7 @@ export function Focus({
                 maxLength={20000}
                 value={timer.notes}
                 onChange={(e) => controller.setNotes(e.target.value)}
-                placeholder="A thought about this work. A question. Somewhere to pick up."
+                placeholder="Questions, notes, or where to pick up next time."
               />
             </Field>
           </div>
@@ -210,9 +227,6 @@ export function Focus({
             {storageError}
           </p>
         )}
-        <p className="small muted mt-8">
-          The timer is a container for your attention, not a measure of your worth.
-        </p>
       </div>
       {stuck && <StuckDialog task={task} onClose={() => setStuck(false)} />}
       {overwhelmed && <OverwhelmedDialog onClose={() => setOverwhelmed(false)} onFocus={onFocus} />}

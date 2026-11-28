@@ -264,8 +264,8 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
   const nav = [
     { id: 'today' as const, label: 'Today', icon: Sun },
     { id: 'goals' as const, label: 'Goals', icon: Target },
-    { id: 'inbox' as const, label: 'Inbox', icon: InboxIcon },
-    { id: 'progress' as const, label: 'Progress', icon: Sprout },
+    { id: 'inbox' as const, label: 'Ideas', icon: InboxIcon },
+    { id: 'progress' as const, label: 'History', icon: Sprout },
   ]
   useEffect(() => {
     const fn = () => {
@@ -318,7 +318,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
     return (
       <div className="loading-page">
         <div className="spinner" />
-        Making a little room…
+        Loading…
       </div>
     )
   if (loadFailed)
@@ -373,7 +373,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
         <div className="brand">
           <FocusMark size={34} /> Focus<span className="brand-period">.</span>
         </div>
-        <p className="brand-caption">MAKE ROOM FOR WHAT MATTERS</p>
+        <p className="brand-caption">ONE ACTION AT A TIME</p>
         <nav className="nav" aria-label="Main navigation">
           {nav.map((item) => (
             <button
@@ -397,14 +397,9 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
           ))}
         </nav>
         <button className="button secondary sidebar-add" onClick={() => setCapture('quick')}>
-          <Plus size={17} /> Capture a thought <span className="keyboard-hint">N</span>
+          <Plus size={17} /> Write down a thought <span className="keyboard-hint">N</span>
         </button>
         <div className="sidebar-bottom">
-          <p className="sidebar-quote">
-            You don’t manage your tasks.
-            <br />
-            You manage your attention.
-          </p>
           <button className="profile" onClick={() => setSettings(true)}>
             <span className="avatar">
               {state.preferences.name?.slice(0, 1).toUpperCase() || 'F'}

@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
     browser.voiceTest = state
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Something on your mind?', exact: true }).click()
+  await page.getByRole('button', { name: 'Write down a thought', exact: true }).click()
 })
 
 test('dictation is opt-in, preserves typed text, and saves only reviewed final words', async ({
@@ -66,7 +66,9 @@ test('dictation is opt-in, preserves typed text, and saves only reviewed final w
     active.onresult?.(result)
   })
   await expect(text).toHaveValue('Remember the book.\nMaybe learn pottery.')
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true })).toBeDisabled()
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true }),
+  ).toBeDisabled()
   await page.getByRole('button', { name: 'Stop listening' }).click()
   await text.fill('Remember the book.\nTry one pottery class.')
   await page.getByRole('dialog').getByRole('button', { name: 'Capture', exact: true }).click()
@@ -110,7 +112,7 @@ test('unsupported browsers keep a functional text capture', async ({ page }) => 
     browser.SpeechRecognition = undefined
     browser.webkitSpeechRecognition = undefined
   })
-  await page.getByRole('button', { name: 'Something on your mind?', exact: true }).click()
+  await page.getByRole('button', { name: 'Write down a thought', exact: true }).click()
   await expect(page.getByText(/Voice capture isn’t available/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Speak your thoughts' })).toHaveCount(0)
   await page.getByLabel('Your thought, idea, or brain dump').fill('Typed instead.')
