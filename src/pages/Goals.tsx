@@ -396,7 +396,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                     <article key={g.id} className="goal-card">
                       <div className="flex items-center justify-between">
                         <span className={`tag ${g.status === 'paused' ? 'warm' : ''}`}>
-                          {g.status}
+                          {g.status[0].toUpperCase() + g.status.slice(1)}
                         </span>
                         <Target size={16} className="muted" />
                       </div>

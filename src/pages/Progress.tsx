@@ -65,9 +65,7 @@ export function Progress({ onReview, onWeekly }: { onReview(): void; onWeekly():
             </button>
           ))}
         </div>
-        <TextLink onClick={onWeekly}>
-          Weekly reset <ArrowRight size={13} />
-        </TextLink>
+        <TextLink onClick={onWeekly}>Weekly review</TextLink>
       </div>
       {view === 'work' ? (
         <>

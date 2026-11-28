@@ -31,6 +31,9 @@ export function applyDisplay(prefs: DisplayPrefs = current) {
   root.dataset.theme = prefs.theme
   root.dataset.motion = prefs.motion
   root.dataset.text = prefs.text
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', prefs.theme === 'light' ? '#e9ede3' : '#121310')
 }
 export function setDisplay(change: Partial<DisplayPrefs>) {
   current = { ...current, ...change }

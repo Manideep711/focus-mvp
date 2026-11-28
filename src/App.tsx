@@ -299,6 +299,10 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
     return () => window.removeEventListener('keydown', fn)
   }, [focusOpen])
   useEffect(() => {
+    // Each destination opens at its top, like a new page.
+    window.scrollTo(0, 0)
+  }, [page, focusOpen])
+  useEffect(() => {
     if (!notice) return
     const timer = setTimeout(dismiss, 6000)
     return () => clearTimeout(timer)
@@ -502,7 +506,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
           ))}
           <button className="mobile-add" onClick={() => setCapture('quick')}>
             <Plus size={21} />
-            Capture
+            Write
           </button>
         </nav>
       )}

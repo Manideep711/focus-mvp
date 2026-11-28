@@ -106,7 +106,7 @@ h2 {
   border-color: var(--c-2b2e25);
 }
 .brand-caption {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.25px;
   margin: 16px 0 37px;
   white-space: nowrap;
@@ -149,7 +149,7 @@ h2 {
   padding: 1px 5px;
   border-radius: 6px;
   color: var(--c-c2d0aa);
-  font-size: 10px;
+  font-size: 11px;
 }
 .sidebar-add {
   margin-top: 31px;
@@ -163,7 +163,7 @@ h2 {
   margin-left: auto;
 }
 .sidebar-quote {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.9;
   padding-left: 10px;
 }
@@ -206,7 +206,7 @@ h2 {
   border-radius: 20px;
   padding: 6px 10px;
   background: var(--c-1b2015);
-  font-size: 10px;
+  font-size: 11px;
 }
 .content {
   padding: 41px 46px 60px;
@@ -218,7 +218,7 @@ h2 {
   align-items: flex-end;
 }
 .page-heading .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.45px;
   margin-bottom: 13px;
 }
@@ -261,7 +261,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 550;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -380,7 +380,7 @@ h2 {
   letter-spacing: -0.3px;
 }
 .section-meta {
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 6px;
   margin-left: 9px;
   border: 1px solid var(--c-39402d);
@@ -458,7 +458,7 @@ h2 {
   border-color: var(--c-788d5f);
 }
 .task-meta {
-  font-size: 10px;
+  font-size: 11px;
   margin-top: 5px;
   gap: 7px;
 }
@@ -488,7 +488,7 @@ h2 {
   background: var(--c-344329);
   color: var(--c-d4e2bd);
   border: 1px solid var(--c-536940);
-  font-size: 9px;
+  font-size: 11px;
   border-radius: 4px;
   padding: 1px 5px;
 }
@@ -516,7 +516,7 @@ h2 {
   margin-top: 13px;
 }
 .capacity-caption {
-  font-size: 10px;
+  font-size: 11px;
 }
 .capacity-bar {
   height: 3px;
@@ -584,7 +584,7 @@ h2 {
   max-width: 360px;
 }
 .footer-note {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1px;
 }
 .goal-card {
@@ -708,7 +708,7 @@ textarea::placeholder {
   background: var(--c-2a3420);
   border: 1px solid var(--c-5e7345);
   padding: 7px 10px;
-  font-size: 10px;
+  font-size: 11px;
   border-radius: 6px;
   box-shadow: 0 7px 20px var(--c-00000055);
   animation: overlay-enter 0.12s ease;
@@ -782,7 +782,7 @@ textarea::placeholder {
   line-height: 1.9;
 }
 .auth-note {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.85;
 }
 .is-focusing .main {
@@ -867,7 +867,7 @@ textarea::placeholder {
   }
   .topbar-actions > span {
     padding: 5px 8px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .page-heading {
     margin-bottom: 27px;
@@ -879,12 +879,12 @@ textarea::placeholder {
     letter-spacing: -1.2px;
   }
   .page-heading-actions > .button {
-    font-size: 10px;
+    font-size: 11px;
     padding: 7px 10px;
     min-height: 33px;
   }
   .page-heading .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.8;
     margin-bottom: 12px;
   }
@@ -918,13 +918,13 @@ textarea::placeholder {
     font-size: 14px;
   }
   .section-meta {
-    font-size: 9px;
+    font-size: 11px;
     margin-left: 6px;
   }
   .section-heading .text-link {
     max-width: 130px;
     text-align: right;
-    font-size: 10px;
+    font-size: 11px;
     justify-content: flex-end;
   }
   .task-card {
@@ -935,7 +935,7 @@ textarea::placeholder {
     line-height: 1.75;
   }
   .task-meta {
-    font-size: 10px;
+    font-size: 11px;
   }
   .task-controls {
     padding-left: 30px;
@@ -944,7 +944,7 @@ textarea::placeholder {
   }
   .task-controls .button.small {
     padding: 6px 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .task-controls .icon-button {
     width: 25px;
@@ -965,7 +965,7 @@ textarea::placeholder {
   }
   .mobile-bar button {
     padding: 6px 11px;
-    font-size: 9px;
+    font-size: 11px;
     min-width: 50px;
   }
   .mobile-bar button.active {
@@ -1073,7 +1073,7 @@ textarea::placeholder {
   margin-bottom: 28px;
 }
 .calm-action .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
 }
 .calm-action h2 {
   font-family: 'DM Sans Variable', sans-serif;
@@ -1343,10 +1343,10 @@ textarea::placeholder {
     justify-content: flex-start;
   }
   .section-meta {
-    font-size: 10px;
+    font-size: 11px;
   }
   .topbar-actions > span {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1436,4 +1436,50 @@ textarea::placeholder {
 }
 .repeat-field .filter-row {
   margin: 0 0 6px;
+}
+
+/* Readability and touch comfort (Vercel Web Interface Guidelines). */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+.capacity-value,
+.task-meta {
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  /* 16px inputs stop iOS from zooming in on focus. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  .task-card .task-edit,
+  .inbox-card .icon-button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  /* Card controls use the full card width so 36px targets fit on one row. */
+  .task-controls {
+    padding-left: 0;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .task-controls .icon-button {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .task-controls .spacer {
+    min-width: 4px;
+  }
+}
+
+.section-heading-actions .text-link,
+.filter-row + .text-link {
+  white-space: nowrap;
 }
