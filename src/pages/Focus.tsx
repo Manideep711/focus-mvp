@@ -5,6 +5,9 @@ import { Field } from '../components/ui'
 import { StuckDialog, OverwhelmedDialog } from '../components/WorkDialogs'
 import type { TimerController } from '../state/useFocusTimer'
 import { useWorkspace } from '../state/WorkspaceContext'
+import { toneStyle } from '../lib/tone'
+const RING_RADIUS = 108
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 export function Focus({
   task,
   timer: controller,
@@ -136,25 +139,27 @@ export function Focus({
             </Field>
           </div>
         )}
-        <div
-          className="focus-timer"
-          role="timer"
-          aria-label={`${Math.floor(remaining / 60)} minutes and ${remaining % 60} seconds remaining`}
-        >
-          {display}
-        </div>
-        {timer && (
+        <div className="focus-ring" style={toneStyle(task.goal_id)}>
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <circle className="focus-ring-track" cx="120" cy="120" r={RING_RADIUS} />
+            <circle
+              className="focus-ring-fill"
+              cx="120"
+              cy="120"
+              r={RING_RADIUS}
+              strokeDasharray={RING_LENGTH}
+              strokeDashoffset={RING_LENGTH * progress}
+              transform="rotate(-90 120 120)"
+            />
+          </svg>
           <div
-            className="focus-progress"
-            role="progressbar"
-            aria-label="Session time used"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
+            className="focus-timer"
+            role="timer"
+            aria-label={`${Math.floor(remaining / 60)} minutes and ${remaining % 60} seconds remaining`}
           >
-            <span style={{ width: `${progress * 100}%` }} />
+            {display}
           </div>
-        )}
+        </div>
         {nearEnd && (
           <p className="focus-heads-up" role="status">
             {warnAt === 300 ? '5 minutes' : '1 minute'} left. Good time to note where you’ll pick

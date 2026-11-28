@@ -394,3 +394,27 @@
   --c-ffffff02: #21212102;
   --c-ffffff03: #21212103;
 }
+
+/* Goal colours: muted on dark, deeper on light so text in these colours keeps AA contrast. */
+:root {
+  --tone-1: #a9c18b;
+  --tone-2: #8fb6d3;
+  --tone-3: #b7a9dc;
+  --tone-4: #ddaa88;
+  --tone-5: #d3c07c;
+  --tone-6: #dc9daf;
+  --tone-1-soft: #a9c18b;
+  --tone-2-soft: #8fb6d3;
+  --tone-3-soft: #b7a9dc;
+  --tone-4-soft: #ddaa88;
+  --tone-5-soft: #d3c07c;
+  --tone-6-soft: #dc9daf;
+}
+:root[data-theme='light'] {
+  --tone-1: #48642f;
+  --tone-2: #2c5a7a;
+  --tone-3: #574789;
+  --tone-4: #87482a;
+  --tone-5: #66551a;
+  --tone-6: #893851;
+}

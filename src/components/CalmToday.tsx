@@ -8,6 +8,7 @@ import { DayDeck } from './DayDeck'
 import { SuggestionsDialog } from './PlanningDialogs'
 import type { TaskHandlers } from '../pages/Today'
 import { ActionContext } from './ActionContext'
+import { toneStyle } from '../lib/tone'
 
 export function CalmToday({
   handlers,
@@ -31,6 +32,7 @@ export function CalmToday({
   const [alternatives, setAlternatives] = useState(false)
   const [why, setWhy] = useState(false)
   const next = suggestTasks(state, today, 'plan')[0]
+  const goalTitle = state.goals.find((g) => g.id === next?.task.goal_id)?.title
   const movedForward = planSummary(state, today).commitments.some((c) => c.status === 'completed')
   return (
     <div className="calm-today">
@@ -43,13 +45,23 @@ export function CalmToday({
             : 'Pick one or more actions to work on today.'}
         </p>
       </div>
-      <section className="calm-action" aria-label="Your next action">
+      <section
+        className={`calm-action ${next?.task.goal_id ? 'has-tone' : ''}`}
+        style={toneStyle(next?.task.goal_id)}
+        aria-label="Your next action"
+      >
         <span className="calm-symbol" aria-hidden="true">
           <Leaf size={25} strokeWidth={1.4} />
         </span>
         {next ? (
           <>
             <span className="eyebrow">On today’s plan</span>
+            {goalTitle && (
+              <span className="goal-chip calm-goal">
+                <span className="tone-dot" aria-hidden="true" />
+                {goalTitle}
+              </span>
+            )}
             <h2>{next.task.title}</h2>
             <ActionContext
               className="calm-step"

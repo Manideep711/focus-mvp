@@ -19,6 +19,7 @@ import { logEvent, commitTask } from '../domain/workspace'
 import type { Goal, GoalStatus, Project, Resource, Phase } from '../domain/types'
 import type { TaskHandlers } from './Today'
 
+import { toneStyle } from '../lib/tone'
 import {
   statuses,
   GoalDialog,
@@ -393,7 +394,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                 {state.goals
                   .filter((g) => (filter === 'all' ? g.status !== 'archived' : g.status === filter))
                   .map((g) => (
-                    <article key={g.id} className="goal-card">
+                    <article key={g.id} className="goal-card has-tone" style={toneStyle(g.id)}>
                       <div className="flex items-center justify-between">
                         <span className={`tag ${g.status === 'paused' ? 'warm' : ''}`}>
                           {g.status[0].toUpperCase() + g.status.slice(1)}

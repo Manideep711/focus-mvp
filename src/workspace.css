@@ -1350,33 +1350,12 @@ textarea::placeholder {
   }
 }
 
-/* Session progress: a calm visual of time used, alongside the digits. */
-.focus-progress {
-  width: min(360px, 100%);
-  height: 6px;
-  margin: 6px auto 18px;
-  border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-}
-.focus-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 1s linear;
-}
 .focus-heads-up {
   margin: 0 auto 16px;
   max-width: 420px;
   font-size: 13px;
   color: var(--warn);
   text-align: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .focus-progress > span {
-    transition: none;
-  }
 }
 
 /* Idea → first action. */
@@ -1482,4 +1461,103 @@ p {
 .section-heading-actions .text-link,
 .filter-row + .text-link {
   white-space: nowrap;
+}
+
+/* Soft colour pass: goal colours, roomier cards, and a ring timer. */
+.has-tone {
+  --tone-wash: color-mix(in oklab, var(--tone-soft) 9%, var(--panel));
+}
+.task-card,
+.side-panel,
+.inbox-card {
+  border-radius: 16px;
+}
+.task-card {
+  padding: 22px 22px 16px;
+}
+.task-card.has-tone {
+  background: var(--tone-wash);
+  border-color: color-mix(in oklab, var(--tone-soft) 30%, var(--line));
+}
+.task-card.has-tone:hover {
+  border-color: color-mix(in oklab, var(--tone-soft) 60%, var(--line));
+}
+.goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tone, inherit);
+}
+.tone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  flex-shrink: 0;
+}
+.goal-card {
+  border-radius: 20px;
+  padding: 28px;
+}
+.goal-card.has-tone {
+  background: color-mix(in oklab, var(--tone-soft) 13%, var(--panel));
+  border-color: color-mix(in oklab, var(--tone-soft) 40%, var(--line));
+}
+.goal-card.has-tone .tag:not(.warm) {
+  color: var(--tone);
+  background: color-mix(in oklab, var(--tone-soft) 22%, transparent);
+  border-color: color-mix(in oklab, var(--tone-soft) 50%, transparent);
+}
+.goal-card.has-tone h3 + p,
+.goal-card.has-tone .goal-card-footer {
+  border-color: color-mix(in oklab, var(--tone-soft) 35%, var(--line));
+}
+.calm-action {
+  border-radius: 24px;
+}
+.calm-action.has-tone {
+  background: color-mix(in oklab, var(--tone-soft) 11%, var(--panel));
+  border-color: color-mix(in oklab, var(--tone-soft) 40%, var(--line));
+}
+.calm-action.has-tone .calm-symbol {
+  color: var(--tone);
+  background: color-mix(in oklab, var(--tone-soft) 22%, transparent);
+}
+.focus-ring {
+  --tone-ring: var(--tone, var(--accent));
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  margin: 12px auto 20px;
+  display: grid;
+  place-items: center;
+}
+.focus-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.focus-ring-track {
+  fill: none;
+  stroke: color-mix(in oklab, var(--tone-soft, var(--accent)) 22%, var(--line));
+  stroke-width: 8;
+}
+.focus-ring-fill {
+  fill: none;
+  stroke: var(--tone-ring);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.focus-ring .focus-timer {
+  position: relative;
+  font-size: clamp(54px, 15vw, 76px);
+  letter-spacing: -3px;
+  line-height: 1;
+}
+.calm-goal {
+  display: flex;
+  margin: -4px 0 10px;
+  font-size: 13px;
 }
