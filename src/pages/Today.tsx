@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, ArrowRight, Sun, Leaf, Clock3, Zap, BookOpen } from 'lucide-react'
 import { PageHeading, SectionHeading, Empty, TextLink, Modal, Field } from '../components/ui'
 import { TaskCard } from '../components/TaskCard'
 import { useWorkspace } from '../state/WorkspaceContext'
-import { ensurePlan, planSummary } from '../domain/workspace'
+import { addDueRoutines, dueRoutines, ensurePlan, planSummary } from '../domain/workspace'
 import { dateLabel, minutesLabel } from '../domain/dates'
 import type { Commitment, Task, Energy } from '../domain/types'
 import { Button } from '../components/primitives/button'
@@ -42,6 +42,15 @@ export function Today({
     setFullDay(full)
     sessionStorage.setItem('focus.today.view', full ? 'full' : 'calm')
   }
+  const routinesDue = dueRoutines(state, today).length
+  useEffect(() => {
+    // Routines are the user's own standing choice, so they join the plan on their days.
+    if (routinesDue && !saving)
+      void change(
+        (s) => void addDueRoutines(s, today),
+        routinesDue === 1 ? 'Routine added to today' : 'Routines added to today',
+      )
+  }, [routinesDue, saving, today, change])
   const summary = planSummary(state, today)
   const pending = summary.pending.filter(
     (c) => !state.tasks.find((t) => t.id === c.task_id)?.is_emergency,

@@ -29,7 +29,8 @@ import { SettingsDialog } from './components/SettingsDialog'
 import { RecordWorkDialog, OverwhelmedDialog } from './components/WorkDialogs'
 import { useFocusTimer, pauseTimer } from './state/useFocusTimer'
 import { FocusMark } from './components/FocusMark'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from './lib/display'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
   state = { error: false }

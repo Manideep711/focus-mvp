@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import type { Commitment, Task } from '../domain/types'
 import { useWorkspace } from '../state/WorkspaceContext'
-import { completeTask, ensurePlan } from '../domain/workspace'
+import { completeTask, ensurePlan, repeatLabel } from '../domain/workspace'
 import { minutesLabel } from '../domain/dates'
 import { SpotlightCard } from './aceternity/spotlight-card'
 import { Button } from './primitives/button'
@@ -62,7 +62,10 @@ export function TaskCard({
                 <Flag size={10} /> One thing
               </span>
             )}
-            {task.is_emergency && <span className="tag warm">Unexpected</span>}
+            {task.repeat_days?.length > 0 && (
+              <span className="tag">Routine · {repeatLabel(task.repeat_days)}</span>
+            )}
+            {task.is_emergency && <span className="tag warm">Urgent</span>}
             {task.status === 'waiting' && <span className="tag warm">Waiting on</span>}
           </div>
           {task.resume_note && !done && (

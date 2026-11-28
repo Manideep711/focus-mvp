@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { emptyWorkspace, newTask, commitTask } from '../src/domain/workspace'
 import { workspaceSchema } from '../src/domain/validation'
 import { baseRecord } from '../src/domain/dates'
@@ -22,12 +22,11 @@ beforeAll(async () => {
   await db.exec(
     `create schema auth; create role anon; create role authenticated; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema auth,public to authenticated,anon; grant execute on function auth.uid() to authenticated,anon; insert into auth.users values('${userA}'),('${userB}');`,
   )
-  await db.exec(
-    readFileSync(
-      new URL('../supabase/migrations/20261014120826_focus_workspace.sql', import.meta.url),
-      'utf8',
-    ),
-  )
+  const migrations = new URL('../supabase/migrations/', import.meta.url)
+  for (const file of readdirSync(migrations)
+    .filter((f) => f.endsWith('.sql'))
+    .sort())
+    await db.exec(readFileSync(new URL(file, migrations), 'utf8'))
 }, 30000)
 beforeEach(async () => {
   await db.exec(
@@ -42,7 +41,7 @@ describe('database ownership and atomic persistence', () => {
   it('round-trips a relational workspace with timezone and nullable estimates', async () => {
     const s = emptyWorkspace()
     s.preferences.timezone = 'Asia/Kolkata'
-    const t = newTask('My private action')
+    const t = newTask('My private action', { repeat_days: [1, 3] })
     s.tasks.push(t)
     commitTask(s, t.id, '2026-10-14')
     const response = await save(s)
@@ -52,6 +51,7 @@ describe('database ownership and atomic persistence', () => {
     )
     const loaded = workspaceSchema.parse(result.rows[0].workspace)
     expect(loaded.tasks[0].title).toBe(t.title)
+    expect(loaded.tasks[0].repeat_days).toEqual([1, 3])
     expect(loaded.commitments[0].task_id).toBe(t.id)
     expect(loaded.preferences.timezone).toBe('Asia/Kolkata')
   })

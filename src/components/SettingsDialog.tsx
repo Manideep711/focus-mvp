@@ -3,6 +3,7 @@ import { Download, LogOut, Settings, FlaskConical } from 'lucide-react'
 import { Modal, Field, ConfirmDelete } from './ui'
 import { useWorkspace } from '../state/WorkspaceContext'
 import { downloadJSON } from '../services/repository'
+import { setDisplay, useDisplay, type DisplayPrefs } from '../lib/display'
 import { emptyWorkspace } from '../domain/workspace'
 import { exampleWorkspace } from '../domain/demo'
 import { supabase } from '../services/supabase'
@@ -15,6 +16,7 @@ export function SettingsDialog({
   onSignOut(): Promise<void>
 }) {
   const { state, mode, change, saving } = useWorkspace()
+  const display = useDisplay()
   const [name, setName] = useState(state.preferences.name)
   const [timezone, setTimezone] = useState(state.preferences.timezone)
   const [reset, setReset] = useState(false)
@@ -32,7 +34,7 @@ export function SettingsDialog({
   return (
     <>
       <Modal
-        title="Your space, your preferences."
+        title="Settings"
         subtitle={
           mode === 'local'
             ? 'This workspace is saved on this browser and device.'
@@ -97,7 +99,57 @@ export function SettingsDialog({
           </div>
         </form>
         <div className="divider" />
-        <h3 className="mb-2">Your data belongs to you</h3>
+        <h3 className="mb-2">Display</h3>
+        <p className="small muted mb-3">Saved on this device only. Changes apply right away.</p>
+        <div className="display-options">
+          {(
+            [
+              [
+                'theme',
+                'Theme',
+                [
+                  ['dark', 'Dark'],
+                  ['light', 'Light'],
+                ],
+              ],
+              [
+                'motion',
+                'Motion',
+                [
+                  ['system', 'Follow device'],
+                  ['reduced', 'Off'],
+                ],
+              ],
+              [
+                'text',
+                'Text size',
+                [
+                  ['default', 'Default'],
+                  ['large', 'Larger'],
+                ],
+              ],
+            ] as [keyof DisplayPrefs, string, [string, string][]][]
+          ).map(([key, label, options]) => (
+            <div key={key}>
+              <span className="small">{label}</span>
+              <div className="filter-row" role="group" aria-label={label}>
+                {options.map(([value, text]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`choice-chip ${display[key] === value ? 'selected' : ''}`}
+                    aria-pressed={display[key] === value}
+                    onClick={() => setDisplay({ [key]: value } as Partial<DisplayPrefs>)}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="divider" />
+        <h3 className="mb-2">Your data</h3>
         <p className="small muted mb-3">
           Export includes your captured thoughts, goals, plans, sessions, and reflections. Treat the
           downloaded file as personal data.

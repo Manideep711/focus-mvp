@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from '../lib/display'
 import { ArrowLeft, ArrowRight, Search, Undo2 } from 'lucide-react'
 import { Modal, Field } from './ui'
 import { Button } from './primitives/button'

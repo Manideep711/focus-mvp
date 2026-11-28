@@ -24,6 +24,7 @@ export const taskSchema = z.object({
   blocker: text,
   follow_up_date: date.nullable(),
   completed_at: stamp.nullable(),
+  repeat_days: z.array(z.number().int().min(0).max(6)).max(7).default([]),
 })
 export const workspaceSchema = z.object({
   schema_version: z.literal(1),

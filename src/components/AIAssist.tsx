@@ -32,7 +32,7 @@ export function AIAssist({
         </>
       ) : (
         <>
-          <pre className="text-xs whitespace-pre-wrap overflow-auto max-h-40 my-3 text-[#c5cdbb]">
+          <pre className="text-xs whitespace-pre-wrap overflow-auto max-h-40 my-3 text-[var(--muted)]">
             {text}
           </pre>
           <button
