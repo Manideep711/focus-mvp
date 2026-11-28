@@ -5,6 +5,7 @@ import type { Recognition } from '../../src/services/speech'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('focus.workspace.mode', 'local')
+    localStorage.setItem('focus.welcome.v1:local', 'done')
     class MockRecognition {
       lang = ''
       continuous = false

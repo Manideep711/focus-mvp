@@ -48,7 +48,17 @@ export function newTask(title: string, fields: Partial<Task> = {}): Task {
 export function ensurePlan(s: Workspace, date: string): DailyPlan {
   let plan = s.plans.find((p) => p.date === date)
   if (!plan) {
-    plan = { ...baseRecord(), date, available_minutes: 180, energy: 'steady', anchor_task_id: null }
+    // A new day starts with the time set on the most recent earlier day, or 3 hours.
+    const previous = s.plans
+      .filter((p) => p.date < date)
+      .sort((a, b) => b.date.localeCompare(a.date))[0]
+    plan = {
+      ...baseRecord(),
+      date,
+      available_minutes: previous?.available_minutes ?? 180,
+      energy: 'steady',
+      anchor_task_id: null,
+    }
     s.plans.push(plan)
   }
   return plan

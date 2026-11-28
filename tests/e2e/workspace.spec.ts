@@ -17,6 +17,7 @@ async function createAction(page: Page, title: string, estimate = '30') {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('focus.workspace.mode', 'local')
+    localStorage.setItem('focus.welcome.v1:local', 'done')
     sessionStorage.setItem('focus.today.view', 'full')
   })
   await page.goto('/')

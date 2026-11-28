@@ -8,6 +8,7 @@ import {
   suggestTasks,
   replan,
   addDueRoutines,
+  ensurePlan,
   completeTask,
   weekdayOf,
 } from '../src/domain/workspace'
@@ -180,5 +181,12 @@ describe('attention and planning rules', () => {
     const { repeat_days: _, ...legacy } = newTask('Saved before routines')
     const parsed = workspaceSchema.parse({ ...s, tasks: [legacy] })
     expect(parsed.tasks[0].repeat_days).toEqual([])
+  })
+  it('starts a new day with the time set on the previous day', () => {
+    const s = emptyWorkspace()
+    expect(ensurePlan(s, '2026-11-28').available_minutes).toBe(180)
+    ensurePlan(s, '2026-11-28').available_minutes = 60
+    expect(ensurePlan(s, '2026-11-29').available_minutes).toBe(60)
+    expect(ensurePlan(s, '2026-11-27').available_minutes).toBe(180)
   })
 })

@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('focus.workspace.mode', 'local')
+    localStorage.setItem('focus.welcome.v1:local', 'done')
     sessionStorage.setItem('focus.today.view', 'full')
   })
 })

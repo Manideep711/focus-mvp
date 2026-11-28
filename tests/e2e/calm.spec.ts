@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
   )
   await page.addInitScript((workspace) => {
     sessionStorage.setItem('focus.workspace.mode', 'local')
+    localStorage.setItem('focus.welcome.v1:local', 'done')
     if (!localStorage.getItem('focus.workspace.v1'))
       localStorage.setItem('focus.workspace.v1', JSON.stringify(workspace))
   }, state)

@@ -26,6 +26,7 @@ import { Goals } from './pages/Goals'
 import { Progress, ReviewDialog } from './pages/Progress'
 import { Focus } from './pages/Focus'
 import { SettingsDialog } from './components/SettingsDialog'
+import { Welcome, welcomeSeen } from './components/Welcome'
 import { RecordWorkDialog, OverwhelmedDialog } from './components/WorkDialogs'
 import { useFocusTimer, pauseTimer } from './state/useFocusTimer'
 import { FocusMark } from './components/FocusMark'
@@ -226,6 +227,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
   const [replanning, setReplanning] = useState<Commitment | null>(null)
   const [capture, setCapture] = useState<'quick' | 'clear' | null>(null)
   const [settings, setSettings] = useState(false)
+  const [welcome, setWelcome] = useState(false)
   const [review, setReview] = useState<'daily' | 'weekly' | null>(null)
   const [overwhelmed, setOverwhelmed] = useState(false)
   const [focusTask, setFocusTask] = useState<string | null>(null)
@@ -298,6 +300,12 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
     window.addEventListener('keydown', fn)
     return () => window.removeEventListener('keydown', fn)
   }, [focusOpen])
+  const emptyWorkspace =
+    !state.tasks.length && !state.goals.length && !state.inbox.length && !state.plans.length
+  useEffect(() => {
+    // First-run setup appears once, and only for a workspace with nothing in it yet.
+    if (!loading && !loadFailed && emptyWorkspace && !welcomeSeen(storageScope)) setWelcome(true)
+  }, [loading, loadFailed, emptyWorkspace, storageScope])
   useEffect(() => {
     // Each destination opens at its top, like a new page.
     window.scrollTo(0, 0)
@@ -540,6 +548,14 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
       {replanning && <ReplanDialog commitment={replanning} onClose={() => setReplanning(null)} />}
       {capture && (
         <CaptureDialog clearHead={capture === 'clear'} onClose={() => setCapture(null)} />
+      )}
+      {welcome && (
+        <Welcome
+          scope={storageScope}
+          onClose={() => setWelcome(false)}
+          onCapture={() => setCapture('quick')}
+          onAdd={() => setTaskModal({ addToday: true })}
+        />
       )}
       {settings && <SettingsDialog onClose={() => setSettings(false)} onSignOut={onSignOut} />}
       {review && <ReviewDialog weekly={review === 'weekly'} onClose={() => setReview(null)} />}
