@@ -227,7 +227,7 @@ h2 {
   line-height: 1.7;
   margin-top: 12px;
 }
-.page-heading > .button {
+.page-heading-actions > .button {
   margin-bottom: 4px;
 }
 .today-grid {
@@ -878,7 +878,7 @@ textarea::placeholder {
     font-size: 29px;
     letter-spacing: -1.2px;
   }
-  .page-heading > .button {
+  .page-heading-actions > .button {
     font-size: 10px;
     padding: 7px 10px;
     min-height: 33px;
@@ -1295,4 +1295,57 @@ textarea::placeholder {
 }
 .voice-privacy p {
   margin-top: 10px;
+}
+
+/* Heading actions sit together as one group instead of spreading across the row. */
+.page-heading-actions,
+.section-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 18px;
+  flex-shrink: 0;
+}
+.page-heading-actions {
+  gap: 10px;
+}
+.page-heading > div:first-child {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  /* Stack the title above its actions so headings keep the full width on phones. */
+  .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .page-heading-actions {
+    justify-content: flex-start;
+  }
+  .page-heading-actions > .button {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .section-heading {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .section-heading-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px 18px;
+  }
+  .section-heading .text-link {
+    max-width: none;
+    text-align: left;
+    font-size: 12px;
+    justify-content: flex-start;
+  }
+  .section-meta {
+    font-size: 10px;
+  }
+  .topbar-actions > span {
+    font-size: 10px;
+  }
 }

@@ -1091,7 +1091,7 @@ input[type='checkbox'] {
     align-items: flex-start;
     margin-bottom: 26px;
   }
-  .page-heading > .button {
+  .page-heading-actions > .button {
     min-height: 34px;
     padding: 7px 10px;
     font-size: 12px;

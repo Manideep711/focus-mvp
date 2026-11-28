@@ -404,11 +404,12 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                       <p>{g.why || 'A little room for something that matters.'}</p>
                       <div className="goal-card-footer">
                         <span className="small muted">
-                          {
-                            state.tasks.filter((t) => t.goal_id === g.id && t.status === 'active')
-                              .length
-                          }{' '}
-                          next actions
+                          {(() => {
+                            const count = state.tasks.filter(
+                              (t) => t.goal_id === g.id && t.status === 'active',
+                            ).length
+                            return `${count} next ${count === 1 ? 'action' : 'actions'}`
+                          })()}
                         </span>
                         <button className="text-link" onClick={() => setSelected(g.id)}>
                           Open goal <ArrowUpRight size={14} />

@@ -422,7 +422,10 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
       <main className="main">
         <div className="topbar">
           <div className="topbar-context">
-            <Sun size={15} />
+            {(() => {
+              const PageIcon = focusOpen ? Play : (nav.find((n) => n.id === page)?.icon ?? Sun)
+              return <PageIcon size={15} aria-hidden="true" />
+            })()}
             <span>{focusOpen ? 'Focus' : nav.find((n) => n.id === page)?.label}</span>
             <span className="small muted">/ Your personal workspace</span>
           </div>

@@ -291,7 +291,7 @@ export function Today({
             <Clock3 size={15} />
             <div>
               {inboxCount
-                ? `${inboxCount} thoughts safely captured. They don’t all need to become tasks.`
+                ? `${inboxCount} ${inboxCount === 1 ? 'thought' : 'thoughts'} safely captured. They don’t all need to become tasks.`
                 : 'Leave some breathing room. A full plan isn’t the same as a good day.'}
             </div>
           </div>
