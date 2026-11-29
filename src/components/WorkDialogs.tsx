@@ -155,14 +155,14 @@ export function StuckDialog({ task, onClose }: { task: Task; onClose(): void }) 
     reason === options[0]
       ? 'Write down the specific question you need answered. Find one example or ask someone who can help.'
       : reason === options[1]
-        ? 'Choose a first step you can do in five to fifteen minutes. You don’t have to solve the whole thing now.'
+        ? 'Choose a first step you can do in five to fifteen minutes.'
         : reason === options[2]
           ? 'Name the resource you need, or make finding one your next action. You can attach it from the action editor.'
-          : 'Describe what is getting in the way. A pause or a different next step is a valid choice.'
+          : 'Describe what is getting in the way. You can also take a break or pick a different step.'
   return (
     <Modal
-      title="Let’s find one useful next step."
-      subtitle="Being stuck is information. You can adjust the work."
+      title="I’m stuck"
+      subtitle="Pick what is blocking you. You’ll get one suggestion."
       onClose={onClose}
     >
       <Field label="What’s getting in the way?">
@@ -245,8 +245,8 @@ export function OverwhelmedDialog({
     suggestTasks(state, today, 'plan')[0]
   return (
     <Modal
-      title="Just one thing."
-      subtitle="Everything else can take a little space. You don’t have to solve the whole day."
+      title="Do just one thing"
+      subtitle="Everything else is hidden for now. Your plan is unchanged."
       onClose={onClose}
     >
       <div className="focus-orbit">
@@ -268,8 +268,8 @@ export function OverwhelmedDialog({
         </div>
       ) : (
         <Empty
-          title="A small beginning is enough"
-          body="Write one manageable action. Opening the document can count as a first step."
+          title="No light actions found"
+          body="Write one small action below, like opening the file you need."
         />
       )}
       <div className="divider" />

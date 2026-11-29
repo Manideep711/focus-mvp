@@ -17,7 +17,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose(): void }) 
   const [notes, setNotes] = useState(goal?.notes ?? '')
   return (
     <Modal
-      title={goal ? 'Make this goal your own' : 'An outcome you care about'}
+      title={goal ? 'Edit goal' : 'Something you want to achieve over time'}
       subtitle="A title is enough to begin. Add context when it helps."
       onClose={onClose}
     >
@@ -379,7 +379,7 @@ export function PhaseDialog({
   const { change, saving } = useWorkspace()
   const [title, setTitle] = useState(phase?.title ?? '')
   return (
-    <Modal title={phase ? 'Edit a stage' : 'Give this part a name'} onClose={onClose}>
+    <Modal title={phase ? 'Edit a stage' : 'Name this stage'} onClose={onClose}>
       <form
         onSubmit={async (e) => {
           e.preventDefault()

@@ -10,10 +10,11 @@ import {
 } from 'lucide-react'
 import type { Commitment, Task } from '../domain/types'
 import { useWorkspace } from '../state/WorkspaceContext'
-import { completeTask, ensurePlan } from '../domain/workspace'
+import { completeTask, ensurePlan, repeatLabel } from '../domain/workspace'
 import { minutesLabel } from '../domain/dates'
 import { SpotlightCard } from './aceternity/spotlight-card'
 import { Button } from './primitives/button'
+import { toneStyle } from '../lib/tone'
 import { Tooltip } from './primitives/tooltip'
 export function TaskCard({
   task,
@@ -39,7 +40,10 @@ export function TaskCard({
   const done = commitment?.status === 'completed' || task.status === 'done'
   const estimate = commitment ? commitment.planned_minutes : task.estimate_minutes
   return (
-    <SpotlightCard className={`task-card ${anchor ? 'anchor' : ''} ${done ? 'done' : ''}`}>
+    <SpotlightCard
+      className={`task-card ${anchor ? 'anchor' : ''} ${done ? 'done' : ''} ${goal ? 'has-tone' : ''}`}
+      style={toneStyle(goal?.id)}
+    >
       <div className="task-main">
         <button
           className="task-check"
@@ -52,7 +56,12 @@ export function TaskCard({
         <div className="task-content">
           <h3 className="task-title">{task.title}</h3>
           <div className="task-meta">
-            {goal && <span>{goal.title}</span>}
+            {goal && (
+              <span className="goal-chip">
+                <span className="tone-dot" aria-hidden="true" />
+                {goal.title}
+              </span>
+            )}
             {goal && <span>·</span>}
             <Clock3 size={12} />
             <span>{estimate ? minutesLabel(estimate) : 'No estimate'}</span>
@@ -62,7 +71,10 @@ export function TaskCard({
                 <Flag size={10} /> One thing
               </span>
             )}
-            {task.is_emergency && <span className="tag warm">Unexpected</span>}
+            {task.repeat_days?.length > 0 && (
+              <span className="tag">Routine · {repeatLabel(task.repeat_days)}</span>
+            )}
+            {task.is_emergency && <span className="tag warm">Urgent</span>}
             {task.status === 'waiting' && <span className="tag warm">Waiting on</span>}
           </div>
           {task.resume_note && !done && (

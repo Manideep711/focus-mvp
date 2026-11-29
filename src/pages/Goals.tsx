@@ -19,6 +19,7 @@ import { logEvent, commitTask } from '../domain/workspace'
 import type { Goal, GoalStatus, Project, Resource, Phase } from '../domain/types'
 import type { TaskHandlers } from './Today'
 
+import { toneStyle } from '../lib/tone'
 import {
   statuses,
   GoalDialog,
@@ -130,10 +131,10 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
           </PageHeading>
           {goal.status === 'paused' && (
             <div className="notice-panel">
-              This goal is taking a little space.
+              This goal is paused.
               {goal.resume_date
                 ? ` Reconsider it around ${goal.resume_date}.`
-                : ' Return whenever you’re ready.'}
+                : ' Turn it back on any time.'}
               <button
                 className="text-link ml-3"
                 disabled={saving}
@@ -188,7 +189,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                 )}
               </div>
               <div className="section-space">
-                <SectionHeading title="A little structure" meta="Optional">
+                <SectionHeading title="Stages" meta="Optional">
                   <TextLink onClick={() => setPhaseModal('new')}>
                     <Plus size={13} /> Add a stage
                   </TextLink>
@@ -290,7 +291,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                   .slice(-6)
                   .reverse()
                   .map((e) => (
-                    <p className="muted small py-2 border-b border-[#333831]" key={e.id}>
+                    <p className="muted small py-2 border-b border-[var(--line)]" key={e.id}>
                       {e.note}{' '}
                       <span className="block text-[10px] mt-1">
                         {new Date(e.created_at).toLocaleDateString()}
@@ -306,7 +307,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                 </h3>
                 <p>
                   {goal.why ||
-                    'Add a reason when it’s useful. It can help you decide what deserves attention.'}
+                    'No reason added. A reason can help you decide later whether to keep this goal.'}
                 </p>
                 {goal.target_date && <p className="mt-3">Target: {goal.target_date}</p>}
                 <div className="divider !my-4" />
@@ -335,9 +336,9 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
       ) : (
         <>
           <PageHeading
-            eyebrow="What you care about over time"
-            title="Give the important things space."
-            description="Active means you’re choosing to give it attention. Everything else can wait."
+            eyebrow="Goals"
+            title="Your goals"
+            description="Actions from active goals can be picked for today. Paused and later goals are hidden from planning."
           >
             <button
               className="button secondary"
@@ -393,22 +394,23 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                 {state.goals
                   .filter((g) => (filter === 'all' ? g.status !== 'archived' : g.status === filter))
                   .map((g) => (
-                    <article key={g.id} className="goal-card">
+                    <article key={g.id} className="goal-card has-tone" style={toneStyle(g.id)}>
                       <div className="flex items-center justify-between">
                         <span className={`tag ${g.status === 'paused' ? 'warm' : ''}`}>
-                          {g.status}
+                          {g.status[0].toUpperCase() + g.status.slice(1)}
                         </span>
                         <Target size={16} className="muted" />
                       </div>
                       <h3>{g.title}</h3>
-                      <p>{g.why || 'A little room for something that matters.'}</p>
+                      <p>{g.why || 'No reason added.'}</p>
                       <div className="goal-card-footer">
                         <span className="small muted">
-                          {
-                            state.tasks.filter((t) => t.goal_id === g.id && t.status === 'active')
-                              .length
-                          }{' '}
-                          next actions
+                          {(() => {
+                            const count = state.tasks.filter(
+                              (t) => t.goal_id === g.id && t.status === 'active',
+                            ).length
+                            return `${count} next ${count === 1 ? 'action' : 'actions'}`
+                          })()}
                         </span>
                         <button className="text-link" onClick={() => setSelected(g.id)}>
                           Open goal <ArrowUpRight size={14} />

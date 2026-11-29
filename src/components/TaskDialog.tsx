@@ -9,6 +9,8 @@ import {
   replan,
   logEvent,
   completeTask,
+  WEEKDAYS,
+  repeatLabel,
 } from '../domain/workspace'
 import { minutesLabel } from '../domain/dates'
 import { AIAssist } from './AIAssist'
@@ -42,6 +44,7 @@ export function TaskDialog({
   const [resume, setResume] = useState(task?.resume_note ?? '')
   const [blocker, setBlocker] = useState(task?.blocker ?? '')
   const [followUp, setFollowUp] = useState(task?.follow_up_date ?? '')
+  const [repeat, setRepeat] = useState<number[]>(task?.repeat_days ?? [])
   const [todayChosen, setTodayChosen] = useState(addToday || emergency)
   const [scheduled, setScheduled] = useState('')
   const [moved, setMoved] = useState<string[]>([])
@@ -74,6 +77,7 @@ export function TaskDialog({
           resume_note: resume,
           blocker,
           follow_up_date: followUp || null,
+          repeat_days: [...repeat].sort(),
           updated_at: new Date().toISOString(),
         }
         const action = task
@@ -124,7 +128,7 @@ export function TaskDialog({
       task
         ? 'Action updated'
         : emergency
-          ? 'Interruption captured. Your plan is adjusted.'
+          ? 'Urgent work added. Your plan is updated.'
           : todayChosen
             ? 'Added to Today'
             : 'Action created',
@@ -134,17 +138,11 @@ export function TaskDialog({
   return (
     <>
       <Modal
-        title={
-          task
-            ? 'Give this action some clarity'
-            : emergency
-              ? 'Make room for the unexpected'
-              : 'One concrete next action'
-        }
+        title={task ? 'Edit action' : emergency ? 'Add urgent work' : 'New action'}
         subtitle={
           emergency
-            ? 'Capture it, then choose what can move. You stay in control.'
-            : 'Keep it small enough to know where to start.'
+            ? 'Add it, then choose which planned actions move. Nothing moves unless you pick it.'
+            : 'Something specific you can start, like “Write the first paragraph”.'
         }
         onClose={onClose}
       >
@@ -178,6 +176,30 @@ export function TaskDialog({
               </select>
             </Field>
           </div>
+          <fieldset className="repeat-field">
+            <legend>Repeat · optional</legend>
+            <div className="filter-row" role="group" aria-label="Repeat on">
+              {WEEKDAYS.map(([short, long], day) => (
+                <button
+                  key={long}
+                  type="button"
+                  aria-label={long}
+                  aria-pressed={repeat.includes(day)}
+                  className={`choice-chip ${repeat.includes(day) ? 'selected' : ''}`}
+                  onClick={() =>
+                    setRepeat((r) => (r.includes(day) ? r.filter((d) => d !== day) : [...r, day]))
+                  }
+                >
+                  {short}
+                </button>
+              ))}
+            </div>
+            <p className="small muted">
+              {repeat.length
+                ? `Added to your plan every ${repeatLabel(repeat)}. Finishing it only finishes that day.`
+                : 'Pick days to make this a routine.'}
+            </p>
+          </fieldset>
           {!task && (
             <label className="check-label">
               <input
@@ -185,7 +207,7 @@ export function TaskDialog({
                 checked={todayChosen}
                 onChange={(e) => setTodayChosen(e.target.checked)}
               />{' '}
-              Choose this for Today
+              Add to today’s plan
             </label>
           )}
           {!advanced && (
@@ -399,7 +421,7 @@ export function TaskDialog({
                 : task
                   ? 'Save changes'
                   : emergency
-                    ? 'Make room'
+                    ? 'Add urgent work'
                     : todayChosen
                       ? 'Add to Today'
                       : 'Create action'}

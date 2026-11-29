@@ -98,7 +98,7 @@ export function PageHeading({
           <h1>{title}</h1>
           <p className="muted">{description}</p>
         </div>
-        {children}
+        {children && <div className="page-heading-actions">{children}</div>}
       </header>
     </BlurFade>
   )
@@ -118,7 +118,7 @@ export function SectionHeading({
         {title}
         {meta && <span className="section-meta">{meta}</span>}
       </h2>
-      {children}
+      {children && <div className="section-heading-actions">{children}</div>}
     </div>
   )
 }

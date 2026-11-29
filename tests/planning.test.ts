@@ -7,7 +7,12 @@ import {
   recordWork,
   suggestTasks,
   replan,
+  addDueRoutines,
+  ensurePlan,
+  completeTask,
+  weekdayOf,
 } from '../src/domain/workspace'
+import { workspaceSchema } from '../src/domain/validation'
 import { localDate, nextDate, baseRecord } from '../src/domain/dates'
 
 describe('attention and planning rules', () => {
@@ -152,5 +157,36 @@ describe('attention and planning rules', () => {
     expect(localDate(new Date('2026-10-14T20:00:00Z'), 'Asia/Kolkata')).toBe('2026-10-15')
     expect(localDate(new Date('2026-10-14T01:00:00Z'), 'America/Los_Angeles')).toBe('2026-10-13')
     expect(nextDate('2028-02-28')).toBe('2028-02-29')
+  })
+  it('adds routines on their weekdays once, and keeps them active after finishing', () => {
+    const s = emptyWorkspace()
+    const monday = '2026-11-30'
+    expect(weekdayOf(monday)).toBe(1)
+    const routine = newTask('Check email', { repeat_days: [1, 3], estimate_minutes: 10 })
+    const other = newTask('One-off action')
+    s.tasks.push(routine, other)
+    expect(addDueRoutines(s, '2026-11-29')).toBe(0)
+    expect(addDueRoutines(s, monday)).toBe(1)
+    expect(addDueRoutines(s, monday)).toBe(0)
+    expect(planSummary(s, monday).pending.map((c) => c.task_id)).toEqual([routine.id])
+    // Removing a routine for the day is respected; it is not added back.
+    replan(s, planSummary(s, monday).pending[0], 'remove', '')
+    expect(addDueRoutines(s, monday)).toBe(0)
+    completeTask(s, routine.id)
+    expect(s.tasks.find((t) => t.id === routine.id)!.status).toBe('active')
+    expect(addDueRoutines(s, '2026-12-02')).toBe(1)
+  })
+  it('loads older saved workspaces that have no repeat days', () => {
+    const s = emptyWorkspace()
+    const { repeat_days: _, ...legacy } = newTask('Saved before routines')
+    const parsed = workspaceSchema.parse({ ...s, tasks: [legacy] })
+    expect(parsed.tasks[0].repeat_days).toEqual([])
+  })
+  it('starts a new day with the time set on the previous day', () => {
+    const s = emptyWorkspace()
+    expect(ensurePlan(s, '2026-11-28').available_minutes).toBe(180)
+    ensurePlan(s, '2026-11-28').available_minutes = 60
+    expect(ensurePlan(s, '2026-11-29').available_minutes).toBe(60)
+    expect(ensurePlan(s, '2026-11-27').available_minutes).toBe(180)
   })
 })

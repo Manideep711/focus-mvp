@@ -41,13 +41,24 @@ export function newTask(title: string, fields: Partial<Task> = {}): Task {
     blocker: '',
     follow_up_date: null,
     completed_at: null,
+    repeat_days: [],
     ...fields,
   }
 }
 export function ensurePlan(s: Workspace, date: string): DailyPlan {
   let plan = s.plans.find((p) => p.date === date)
   if (!plan) {
-    plan = { ...baseRecord(), date, available_minutes: 180, energy: 'steady', anchor_task_id: null }
+    // A new day starts with the time set on the most recent earlier day, or 3 hours.
+    const previous = s.plans
+      .filter((p) => p.date < date)
+      .sort((a, b) => b.date.localeCompare(a.date))[0]
+    plan = {
+      ...baseRecord(),
+      date,
+      available_minutes: previous?.available_minutes ?? 180,
+      energy: 'steady',
+      anchor_task_id: null,
+    }
     s.plans.push(plan)
   }
   return plan
@@ -110,7 +121,8 @@ export function commitTask(
 export function completeTask(s: Workspace, taskId: string) {
   const task = s.tasks.find((t) => t.id === taskId)
   if (!task) return
-  task.status = 'done'
+  // A routine stays active for its next day; only today's commitment is completed.
+  if (!task.repeat_days?.length) task.status = 'done'
   task.completed_at = new Date().toISOString()
   task.updated_at = task.completed_at
   // Historical plans remain as they were. Only current-day commitments are completed.
@@ -123,6 +135,30 @@ export function completeTask(s: Workspace, taskId: string) {
       c.updated_at = task.completed_at!
     })
   logEvent(s, taskId, plan?.id ?? null, 'completed', `Completed ${task.title}`)
+}
+/** Weekday (0 = Sunday) of a local YYYY-MM-DD date. */
+export function weekdayOf(date: string) {
+  return new Date(`${date}T12:00:00Z`).getUTCDay()
+}
+/** Routines due on this date that have never been placed in this day's plan. */
+export function dueRoutines(s: Workspace, date: string) {
+  const plan = s.plans.find((p) => p.date === date)
+  const day = weekdayOf(date)
+  return s.tasks.filter(
+    (t) =>
+      t.status === 'active' &&
+      t.repeat_days?.includes(day) &&
+      !s.commitments.some((c) => c.task_id === t.id && c.plan_id === plan?.id),
+  )
+}
+/**
+ * Adds due routines to the day's plan. A routine the user removed or moved that day keeps its
+ * commitment record, so it is not added again.
+ */
+export function addDueRoutines(s: Workspace, date: string) {
+  const due = dueRoutines(s, date)
+  due.forEach((t) => commitTask(s, t.id, date))
+  return due.length
 }
 export function replan(
   s: Workspace,
@@ -327,4 +363,21 @@ export function suggestTasks(
 }
 export function dayDefaults(): { available_minutes: number; energy: Energy } {
   return { available_minutes: 180, energy: 'steady' }
+}
+
+export const WEEKDAYS: [string, string][] = [
+  ['Sun', 'Sunday'],
+  ['Mon', 'Monday'],
+  ['Tue', 'Tuesday'],
+  ['Wed', 'Wednesday'],
+  ['Thu', 'Thursday'],
+  ['Fri', 'Friday'],
+  ['Sat', 'Saturday'],
+]
+export function repeatLabel(days: number[]) {
+  const sorted = [...days].sort()
+  if (sorted.length === 7) return 'day'
+  if (sorted.join() === '1,2,3,4,5') return 'weekday'
+  if (sorted.join() === '0,6') return 'Saturday and Sunday'
+  return sorted.map((d) => WEEKDAYS[d][1]).join(', ')
 }

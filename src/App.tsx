@@ -26,10 +26,12 @@ import { Goals } from './pages/Goals'
 import { Progress, ReviewDialog } from './pages/Progress'
 import { Focus } from './pages/Focus'
 import { SettingsDialog } from './components/SettingsDialog'
+import { Welcome, welcomeSeen } from './components/Welcome'
 import { RecordWorkDialog, OverwhelmedDialog } from './components/WorkDialogs'
 import { useFocusTimer, pauseTimer } from './state/useFocusTimer'
 import { FocusMark } from './components/FocusMark'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from './lib/display'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
   state = { error: false }
@@ -225,6 +227,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
   const [replanning, setReplanning] = useState<Commitment | null>(null)
   const [capture, setCapture] = useState<'quick' | 'clear' | null>(null)
   const [settings, setSettings] = useState(false)
+  const [welcome, setWelcome] = useState(false)
   const [review, setReview] = useState<'daily' | 'weekly' | null>(null)
   const [overwhelmed, setOverwhelmed] = useState(false)
   const [focusTask, setFocusTask] = useState<string | null>(null)
@@ -264,8 +267,8 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
   const nav = [
     { id: 'today' as const, label: 'Today', icon: Sun },
     { id: 'goals' as const, label: 'Goals', icon: Target },
-    { id: 'inbox' as const, label: 'Inbox', icon: InboxIcon },
-    { id: 'progress' as const, label: 'Progress', icon: Sprout },
+    { id: 'inbox' as const, label: 'Ideas', icon: InboxIcon },
+    { id: 'progress' as const, label: 'History', icon: Sprout },
   ]
   useEffect(() => {
     const fn = () => {
@@ -297,6 +300,16 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
     window.addEventListener('keydown', fn)
     return () => window.removeEventListener('keydown', fn)
   }, [focusOpen])
+  const emptyWorkspace =
+    !state.tasks.length && !state.goals.length && !state.inbox.length && !state.plans.length
+  useEffect(() => {
+    // First-run setup appears once, and only for a workspace with nothing in it yet.
+    if (!loading && !loadFailed && emptyWorkspace && !welcomeSeen(storageScope)) setWelcome(true)
+  }, [loading, loadFailed, emptyWorkspace, storageScope])
+  useEffect(() => {
+    // Each destination opens at its top, like a new page.
+    window.scrollTo(0, 0)
+  }, [page, focusOpen])
   useEffect(() => {
     if (!notice) return
     const timer = setTimeout(dismiss, 6000)
@@ -318,7 +331,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
     return (
       <div className="loading-page">
         <div className="spinner" />
-        Making a little room…
+        Loading…
       </div>
     )
   if (loadFailed)
@@ -373,7 +386,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
         <div className="brand">
           <FocusMark size={34} /> Focus<span className="brand-period">.</span>
         </div>
-        <p className="brand-caption">MAKE ROOM FOR WHAT MATTERS</p>
+        <p className="brand-caption">ONE ACTION AT A TIME</p>
         <nav className="nav" aria-label="Main navigation">
           {nav.map((item) => (
             <button
@@ -397,14 +410,9 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
           ))}
         </nav>
         <button className="button secondary sidebar-add" onClick={() => setCapture('quick')}>
-          <Plus size={17} /> Capture a thought <span className="keyboard-hint">N</span>
+          <Plus size={17} /> Write down a thought <span className="keyboard-hint">N</span>
         </button>
         <div className="sidebar-bottom">
-          <p className="sidebar-quote">
-            You don’t manage your tasks.
-            <br />
-            You manage your attention.
-          </p>
           <button className="profile" onClick={() => setSettings(true)}>
             <span className="avatar">
               {state.preferences.name?.slice(0, 1).toUpperCase() || 'F'}
@@ -422,7 +430,10 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
       <main className="main">
         <div className="topbar">
           <div className="topbar-context">
-            <Sun size={15} />
+            {(() => {
+              const PageIcon = focusOpen ? Play : (nav.find((n) => n.id === page)?.icon ?? Sun)
+              return <PageIcon size={15} aria-hidden="true" />
+            })()}
             <span>{focusOpen ? 'Focus' : nav.find((n) => n.id === page)?.label}</span>
             <span className="small muted">/ Your personal workspace</span>
           </div>
@@ -503,7 +514,7 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
           ))}
           <button className="mobile-add" onClick={() => setCapture('quick')}>
             <Plus size={21} />
-            Capture
+            Write
           </button>
         </nav>
       )}
@@ -537,6 +548,14 @@ function Shell({ onSignOut }: { onSignOut(): Promise<void> }) {
       {replanning && <ReplanDialog commitment={replanning} onClose={() => setReplanning(null)} />}
       {capture && (
         <CaptureDialog clearHead={capture === 'clear'} onClose={() => setCapture(null)} />
+      )}
+      {welcome && (
+        <Welcome
+          scope={storageScope}
+          onClose={() => setWelcome(false)}
+          onCapture={() => setCapture('quick')}
+          onAdd={() => setTaskModal({ addToday: true })}
+        />
       )}
       {settings && <SettingsDialog onClose={() => setSettings(false)} onSignOut={onSignOut} />}
       {review && <ReviewDialog weekly={review === 'weekly'} onClose={() => setReview(null)} />}

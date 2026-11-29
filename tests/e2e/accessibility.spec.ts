@@ -3,13 +3,14 @@ import AxeBuilder from '@axe-core/playwright'
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('focus.workspace.mode', 'local')
+    localStorage.setItem('focus.welcome.v1:local', 'done')
     sessionStorage.setItem('focus.today.view', 'full')
   })
 })
 test('dialogs trap keyboard focus and return it to the opener', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  const opener = page.getByRole('button', { name: /Something on your mind/ })
+  const opener = page.getByRole('button', { name: /It goes to Ideas/ })
   await opener.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByLabel('Your thought, idea, or brain dump')).toBeFocused()
@@ -23,10 +24,10 @@ test('dialogs trap keyboard focus and return it to the opener', async ({ page })
 })
 test('Today and capture dialog meet automated accessibility checks', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Make room for what matters.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Today’s plan' })).toBeVisible()
   const today = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(today.violations).toEqual([])
-  await page.getByRole('button', { name: /Something on your mind/ }).click()
+  await page.getByRole('button', { name: /It goes to Ideas/ }).click()
   const capture = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze()
@@ -59,4 +60,21 @@ test('populated commitments, goal details, and the execution screen remain reada
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
       .violations,
   ).toEqual([])
+})
+test('light theme and larger text keep Today and Focus readable', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Light' }).click()
+  await page
+    .getByRole('group', { name: 'Text size' })
+    .getByRole('button', { name: 'Larger' })
+    .click()
+  await page.getByRole('button', { name: 'Try a clearly labeled example' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'large')
+  const wcag = ['wcag2a', 'wcag2aa', 'wcag21aa']
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
+  await page.getByRole('button', { name: 'Focus', exact: true }).first().click()
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
 })

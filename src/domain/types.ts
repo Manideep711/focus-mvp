@@ -23,6 +23,8 @@ export interface Task extends RecordBase {
   blocker: string
   follow_up_date: string | null
   completed_at: string | null
+  /** Weekdays (0 = Sunday … 6 = Saturday) on which this action is added to the plan. */
+  repeat_days: number[]
 }
 export interface Goal extends RecordBase {
   title: string

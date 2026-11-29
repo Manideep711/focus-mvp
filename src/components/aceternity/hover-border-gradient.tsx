@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from '../../lib/display'
 import { cn } from '../../lib/utils'
 
 /** Aceternity hover-border-gradient pattern; a quiet highlight instead of a looping beam. */

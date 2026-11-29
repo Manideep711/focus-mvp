@@ -41,9 +41,9 @@ export function Progress({ onReview, onWeekly }: { onReview(): void; onWeekly():
   return (
     <>
       <PageHeading
-        eyebrow="What actually happened"
-        title="Small steps leave a trail."
-        description="Work, reflection, and changes in direction. No scores. No streaks."
+        eyebrow="History"
+        title="What you did"
+        description="Work sessions, reviews, and plan changes, newest first."
       >
         <button className="button secondary" onClick={onReview}>
           Review a day
@@ -65,9 +65,7 @@ export function Progress({ onReview, onWeekly }: { onReview(): void; onWeekly():
             </button>
           ))}
         </div>
-        <TextLink onClick={onWeekly}>
-          Weekly reset <ArrowRight size={13} />
-        </TextLink>
+        <TextLink onClick={onWeekly}>Weekly review</TextLink>
       </div>
       {view === 'work' ? (
         <>
@@ -100,8 +98,8 @@ export function Progress({ onReview, onWeekly }: { onReview(): void; onWeekly():
             </div>
           ) : (
             <Empty
-              title="Your work will find a home here"
-              body="Complete an action, record a little progress, or try a focus session. There’s no minimum amount that counts."
+              title="Nothing recorded yet"
+              body="Finished actions, logged progress, and focus sessions will be listed here."
             />
           )}
           {state.goals.some((g) => g.status === 'completed') && (
@@ -159,8 +157,8 @@ export function Progress({ onReview, onWeekly }: { onReview(): void; onWeekly():
             ))
         ) : (
           <Empty
-            title="A little reflection goes a long way"
-            body="Notice what worked and what got in the way. Bring that context into your next day."
+            title="No reviews yet"
+            body="A review records what got done and what happens to unfinished actions."
           >
             <button className="button small" onClick={onReview}>
               Review your day
@@ -214,7 +212,7 @@ export function ReviewDialog({ onClose, weekly = false }: { onClose(): void; wee
   return (
     <>
       <Modal
-        title={weekly ? 'A little reset for your attention.' : 'Notice. Learn. Make room.'}
+        title={weekly ? 'Weekly review' : 'Review the day'}
         subtitle={
           weekly
             ? 'Which goals still matter? Which can pause? What’s one useful next action?'
@@ -257,9 +255,7 @@ export function ReviewDialog({ onClose, weekly = false }: { onClose(): void; wee
                     <h3>{g.title}</h3>
                     <span className="tag">{g.status}</span>
                   </div>
-                  <p className="small muted mt-2">
-                    {g.why || 'Does this still deserve attention right now?'}
-                  </p>
+                  <p className="small muted mt-2">{g.why || 'Keep this goal active this week?'}</p>
                   <div className="split-actions">
                     <button
                       className="button small secondary"
@@ -330,7 +326,7 @@ export function ReviewDialog({ onClose, weekly = false }: { onClose(): void; wee
                     </div>
                     <p className="small muted mt-2">
                       {state.tasks.find((t) => t.id === c.task_id)?.resume_note ||
-                        'Unfinished doesn’t mean unimportant. You can move it, make it smaller, or let it go.'}
+                        'Not finished. You can move it, make it smaller, or drop it.'}
                     </p>
                   </div>
                 ))}
@@ -360,7 +356,7 @@ export function ReviewDialog({ onClose, weekly = false }: { onClose(): void; wee
           <Field
             label={
               weekly
-                ? 'What deserves attention next week?'
+                ? 'What do you want to work on next week?'
                 : 'What would you like tomorrow to know?'
             }
           >

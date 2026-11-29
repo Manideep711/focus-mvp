@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Undo2 } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from '../lib/display'
+import { ArrowLeft, ArrowRight, Search, Undo2 } from 'lucide-react'
 import { Modal, Field } from './ui'
 import { Button } from './primitives/button'
 import { useWorkspace } from '../state/WorkspaceContext'
@@ -8,12 +9,14 @@ import { planningDeck } from '../domain/attention'
 import { commitTask, planSummary, logEvent } from '../domain/workspace'
 import { minutesLabel } from '../domain/dates'
 import { ActionContext } from './ActionContext'
+import { ChooseTaskDialog } from './PlanningDialogs'
 
 export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) {
   const { state, today, change, saving } = useWorkspace()
   const [cards] = useState(() => planningDeck(state, today))
   const [decisions, setDecisions] = useState<('today' | 'later')[]>([])
   const [done, setDone] = useState(false)
+  const [browse, setBrowse] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [portion, setPortion] = useState('')
   const busy = useRef(false)
@@ -95,10 +98,11 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
       busy.current = false
     }
   }
+  if (browse) return <ChooseTaskDialog onClose={onClose} />
   return (
     <Modal
-      title="Choose a little room for today"
-      subtitle="One action at a time. You can stop whenever you have enough."
+      title="Pick actions for today"
+      subtitle="You see one action at a time. Stop whenever you have enough."
       onClose={onClose}
     >
       {card && !done ? (
@@ -117,7 +121,9 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
           >
-            <span className="eyebrow">A possibility, not an obligation</span>
+            <span className="eyebrow">
+              Action {Math.min(decisions.length + 1, cards.length)} of {cards.length}
+            </span>
             <h3>{card.title}</h3>
             {(card.resume_note || card.description) && (
               <ActionContext
@@ -126,18 +132,16 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
               />
             )}
             {card.estimate_minutes !== null && (
-              <span className="small muted">
-                About {minutesLabel(card.estimate_minutes)} · a smaller portion is okay
-              </span>
+              <span className="small muted">Estimate: {minutesLabel(card.estimate_minutes)}</span>
             )}
           </motion.div>
           {mightCrowdDay && (
             <p className="deck-hint">
-              This may make today feel full. You can choose a smaller portion or leave it for later.
+              This is more than the time left today. You can give it fewer minutes or choose Later.
             </p>
           )}
           <details key={`portion-${card.id}`} className="deck-portion">
-            <summary>Choose a smaller portion · optional</summary>
+            <summary>Give it fewer minutes · optional</summary>
             <Field
               label="Minutes to give this today"
               hint="This changes today’s commitment, not the whole task estimate."
@@ -162,8 +166,8 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
             </Button>
           </div>
           <p className="deck-hint">
-            Swipe left for later, right for today—or use the buttons. Later leaves the action where
-            it is.
+            Today adds it to today’s plan. Later skips it and changes nothing. You can also swipe
+            right or left.
           </p>
           {chosen > 0 && (
             <Button variant="ghost" className="deck-enough" onClick={() => setDone(true)}>
@@ -173,13 +177,17 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
         </>
       ) : (
         <div className="deck-summary">
-          <h3>{chosen ? 'That can be enough.' : 'You can leave some space.'}</h3>
+          <h3>
+            {chosen
+              ? `${chosen} ${chosen === 1 ? 'action' : 'actions'} added to today.`
+              : 'Nothing added.'}
+          </h3>
           <p>
             {chosen
-              ? 'Your choices are saved. Close this and start with one action.'
-              : 'No need to choose something just to fill a plan. Add a small action if that helps.'}
+              ? 'Your choices are saved. Close this to see your next action.'
+              : 'Your plan is unchanged. You can add a new action or search all of them.'}
           </p>
-          <Button onClick={onClose}>{chosen ? 'Ready to start' : 'Return to Today'}</Button>
+          <Button onClick={onClose}>{chosen ? 'Done' : 'Back to Today'}</Button>
           {card && done && (
             <Button variant="ghost" onClick={() => setDone(false)}>
               Keep choosing
@@ -204,7 +212,10 @@ export function DayDeck({ onClose, onAdd }: { onClose(): void; onAdd(): void }) 
             onAdd()
           }}
         >
-          Add my own action
+          Add a new action
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setBrowse(true)}>
+          <Search size={14} /> Search all actions
         </Button>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
