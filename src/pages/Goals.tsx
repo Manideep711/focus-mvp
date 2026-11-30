@@ -291,7 +291,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                   .slice(-6)
                   .reverse()
                   .map((e) => (
-                    <p className="muted small py-2 border-b border-[var(--line)]" key={e.id}>
+                    <p className="muted small py-2 border-b border-[var(--border)]" key={e.id}>
                       {e.note}{' '}
                       <span className="block text-[10px] mt-1">
                         {new Date(e.created_at).toLocaleDateString()}

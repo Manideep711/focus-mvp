@@ -106,8 +106,9 @@ export function Welcome({
                 'theme',
                 'Theme',
                 [
-                  ['dark', 'Dark'],
+                  ['system', 'Match device'],
                   ['light', 'Light'],
+                  ['dark', 'Dark'],
                 ],
               ],
               [
