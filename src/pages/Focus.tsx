@@ -22,7 +22,7 @@ export function Focus({
   onFocus(t: Task): void
 }) {
   const [duration, setDuration] = useState(5)
-  const { change, saving } = useWorkspace()
+  const { state, change, saving } = useWorkspace()
   const [editingStep, setEditingStep] = useState(false)
   const [step, setStep] = useState(task.resume_note)
   const [custom, setCustom] = useState(false)
@@ -139,7 +139,10 @@ export function Focus({
             </Field>
           </div>
         )}
-        <div className="focus-ring" style={toneStyle(task.goal_id)}>
+        <div
+          className="focus-ring"
+          style={toneStyle(state.goals.find((g) => g.id === task.goal_id))}
+        >
           <svg viewBox="0 0 240 240" aria-hidden="true">
             <circle className="focus-ring-track" cx="120" cy="120" r={RING_RADIUS} />
             <circle

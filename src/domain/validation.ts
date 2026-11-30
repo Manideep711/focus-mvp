@@ -52,6 +52,7 @@ export const workspaceSchema = z.object({
       resume_date: date.nullable(),
       notes: text,
       source_inbox_id: nullableId,
+      tone: z.number().int().min(1).max(6).nullable().default(null),
     }),
   ),
   projects: z.array(
