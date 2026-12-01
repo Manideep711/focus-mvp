@@ -8,7 +8,6 @@ import {
   DialogClose,
 } from './primitives/dialog'
 import { Button } from './primitives/button'
-import { BlurFade } from './magicui/blur-fade'
 
 export function Modal({
   title,
@@ -91,16 +90,14 @@ export function PageHeading({
   children?: ReactNode
 }) {
   return (
-    <BlurFade>
-      <header className="page-heading">
-        <div>
-          <div className="eyebrow">{eyebrow}</div>
-          <h1>{title}</h1>
-          <p className="muted">{description}</p>
-        </div>
-        {children && <div className="page-heading-actions">{children}</div>}
-      </header>
-    </BlurFade>
+    <header className="page-heading">
+      <div>
+        <div className="eyebrow">{eyebrow}</div>
+        <h1>{title}</h1>
+        <p className="muted">{description}</p>
+      </div>
+      {children && <div className="page-heading-actions">{children}</div>}
+    </header>
   )
 }
 export function SectionHeading({

@@ -34,6 +34,8 @@ export interface Goal extends RecordBase {
   resume_date: string | null
   notes: string
   source_inbox_id: string | null
+  /** Chosen colour, 1–6. When missing, a colour is derived from the goal's id. */
+  tone?: number | null
 }
 export interface Project extends RecordBase {
   title: string

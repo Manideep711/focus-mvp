@@ -117,6 +117,21 @@ test('a routine joins today on its days and stays active after finishing', async
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))
   expect(after.commitments).toHaveLength(1)
 })
+test('a goal colour can be chosen and is shown on the goal', async ({ page }) => {
+  await navigate(page, 'Goals')
+  await page.getByRole('button', { name: 'New goal' }).click()
+  await page.getByLabel('What do you want to achieve?').fill('Learn pottery')
+  await page
+    .getByRole('group', { name: 'Goal colour' })
+    .getByRole('button', { name: 'Lilac' })
+    .click()
+  await page.getByRole('button', { name: 'Save goal' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const card = page.locator('.goal-card', { hasText: 'Learn pottery' })
+  await expect(card).toHaveAttribute('style', /--tone-3/)
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('focus.workspace.v1')!))
+  expect(state.goals[0].tone).toBe(3)
+})
 test('commitments persist, prioritize, reorder, and offer undo', async ({ page }) => {
   await createAction(page, 'Draft the opening paragraph')
   await createAction(page, 'Read one chapter', '20')

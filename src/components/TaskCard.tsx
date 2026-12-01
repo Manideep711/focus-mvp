@@ -42,7 +42,7 @@ export function TaskCard({
   return (
     <SpotlightCard
       className={`task-card ${anchor ? 'anchor' : ''} ${done ? 'done' : ''} ${goal ? 'has-tone' : ''}`}
-      style={toneStyle(goal?.id)}
+      style={toneStyle(goal)}
     >
       <div className="task-main">
         <button

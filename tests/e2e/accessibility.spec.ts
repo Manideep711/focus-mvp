@@ -78,3 +78,22 @@ test('light theme and larger text keep Today and Focus readable', async ({ page 
   await page.getByRole('button', { name: 'Focus', exact: true }).first().click()
   expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
 })
+test('dark theme keeps Today, Goals and Focus readable', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Dark' }).click()
+  await page.getByRole('button', { name: 'Try a clearly labeled example' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.keyboard.press('Escape')
+  const wcag = ['wcag2a', 'wcag2aa', 'wcag21aa']
+  await page.getByRole('button', { name: 'Complete Take a walk without my phone' }).click()
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
+  const nav = page
+    .getByRole('navigation', { name: /Main navigation|Mobile navigation/ })
+    .filter({ visible: true })
+  await nav.getByRole('button', { name: 'Goals', exact: true }).click()
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
+  await nav.getByRole('button', { name: 'Today', exact: true }).click()
+  await page.getByRole('button', { name: 'Focus', exact: true }).first().click()
+  expect((await new AxeBuilder({ page }).withTags(wcag).analyze()).violations).toEqual([])
+})

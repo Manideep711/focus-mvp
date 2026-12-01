@@ -44,6 +44,17 @@ describe('database ownership and atomic persistence', () => {
     const t = newTask('My private action', { repeat_days: [1, 3] })
     s.tasks.push(t)
     commitTask(s, t.id, '2026-10-14')
+    s.goals.push({
+      ...baseRecord(),
+      title: 'Coloured goal',
+      why: '',
+      status: 'active',
+      target_date: null,
+      resume_date: null,
+      notes: '',
+      source_inbox_id: null,
+      tone: 3,
+    })
     const response = await save(s)
     expect(Number(response.rows[0].revision)).toBe(1)
     const result = await db.query<{ workspace: unknown }>(
@@ -52,6 +63,7 @@ describe('database ownership and atomic persistence', () => {
     const loaded = workspaceSchema.parse(result.rows[0].workspace)
     expect(loaded.tasks[0].title).toBe(t.title)
     expect(loaded.tasks[0].repeat_days).toEqual([1, 3])
+    expect(loaded.goals[0].tone).toBe(3)
     expect(loaded.commitments[0].task_id).toBe(t.id)
     expect(loaded.preferences.timezone).toBe('Asia/Kolkata')
   })

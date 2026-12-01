@@ -47,7 +47,7 @@ export function CalmToday({
       </div>
       <section
         className={`calm-action ${next?.task.goal_id ? 'has-tone' : ''}`}
-        style={toneStyle(next?.task.goal_id)}
+        style={toneStyle(state.goals.find((g) => g.id === next?.task.goal_id))}
         aria-label="Your next action"
       >
         <span className="calm-symbol" aria-hidden="true">

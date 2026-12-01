@@ -108,8 +108,9 @@ export function SettingsDialog({
                 'theme',
                 'Theme',
                 [
-                  ['dark', 'Dark'],
+                  ['system', 'Match device'],
                   ['light', 'Light'],
+                  ['dark', 'Dark'],
                 ],
               ],
               [

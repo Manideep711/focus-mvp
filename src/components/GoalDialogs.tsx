@@ -6,6 +6,7 @@ import { baseRecord } from '../domain/dates'
 import { logEvent } from '../domain/workspace'
 import type { Goal, GoalStatus, Project, Resource, Phase } from '../domain/types'
 import type { AIResult } from '../services/ai'
+import { TONE_NAMES, goalTone } from '../lib/tone'
 export const statuses: GoalStatus[] = ['active', 'idea', 'later', 'paused', 'completed', 'archived']
 export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose(): void }) {
   const { change, saving } = useWorkspace()
@@ -15,6 +16,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose(): void }) 
   const [target, setTarget] = useState(goal?.target_date ?? '')
   const [resume, setResume] = useState(goal?.resume_date ?? '')
   const [notes, setNotes] = useState(goal?.notes ?? '')
+  const [tone, setTone] = useState<number | null>(goal ? goalTone(goal) : null)
   return (
     <Modal
       title={goal ? 'Edit goal' : 'Something you want to achieve over time'}
@@ -35,6 +37,7 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose(): void }) 
                   target_date: target || null,
                   resume_date: status === 'paused' ? resume || null : null,
                   notes,
+                  tone,
                   updated_at: new Date().toISOString(),
                 }
                 if (goal)
@@ -67,6 +70,29 @@ export function GoalDialog({ goal, onClose }: { goal?: Goal; onClose(): void }) 
             placeholder="An outcome, rather than a list of tasks"
           />
         </Field>
+        <fieldset className="tone-field">
+          <legend>Colour{goal ? '' : ' · optional'}</legend>
+          <div className="tone-swatches" role="group" aria-label="Goal colour">
+            {TONE_NAMES.map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={tone === i + 1}
+                aria-label={name}
+                title={name}
+                className="tone-swatch"
+                style={{ background: `var(--tone-${i + 1}-soft)` }}
+                onClick={() => setTone(i + 1)}
+              />
+            ))}
+          </div>
+          <p className="small muted">
+            {tone
+              ? `${TONE_NAMES[tone - 1]}. `
+              : 'If you don’t pick one, a colour is chosen for you. '}
+            Actions in this goal show this colour.
+          </p>
+        </fieldset>
         <Field label="Why it matters · optional">
           <textarea maxLength={20000} value={why} onChange={(e) => setWhy(e.target.value)} />
         </Field>

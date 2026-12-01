@@ -291,7 +291,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                   .slice(-6)
                   .reverse()
                   .map((e) => (
-                    <p className="muted small py-2 border-b border-[var(--line)]" key={e.id}>
+                    <p className="muted small py-2 border-b border-[var(--border)]" key={e.id}>
                       {e.note}{' '}
                       <span className="block text-[10px] mt-1">
                         {new Date(e.created_at).toLocaleDateString()}
@@ -394,7 +394,7 @@ export function Goals({ handlers }: { handlers: TaskHandlers }) {
                 {state.goals
                   .filter((g) => (filter === 'all' ? g.status !== 'archived' : g.status === filter))
                   .map((g) => (
-                    <article key={g.id} className="goal-card has-tone" style={toneStyle(g.id)}>
+                    <article key={g.id} className="goal-card has-tone" style={toneStyle(g)}>
                       <div className="flex items-center justify-between">
                         <span className={`tag ${g.status === 'paused' ? 'warm' : ''}`}>
                           {g.status[0].toUpperCase() + g.status.slice(1)}

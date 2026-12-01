@@ -13,13 +13,13 @@ export function FocusMark({ size = 32 }: { size?: number }) {
         cx="20"
         cy="20"
         r="10"
-        stroke="var(--accent-ink)"
+        stroke="var(--primary-foreground)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeDasharray="11 4.7"
         transform="rotate(-45 20 20)"
       />
-      <circle cx="20" cy="20" r="3" fill="var(--accent-ink)" />
+      <circle cx="20" cy="20" r="3" fill="var(--primary-foreground)" />
     </svg>
   )
 }
